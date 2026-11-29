@@ -1,11 +1,8 @@
 name: Jarvis APK
 
+# Jarvis was removed from appbucket.in on 2026-11-29, so it no longer builds on push.
+# Run it by hand from Actions if Jarvis is brought back (then re-add it to apps.json).
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'source/jarvis/**'
-      - '.github/workflows/jarvis.yml'
   workflow_dispatch:
 
 permissions:

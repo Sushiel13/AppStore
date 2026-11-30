@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c81e32">
+<title>Barber Queue</title>
+<meta name="description" content="See free chairs and the live waiting time at your barber shop, and join the queue from your phone.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="page">
+  <div class="pole" aria-hidden="true"></div>
+  <section class="band hero">
+    <div class="wrap">
+      <div class="top">
+        <div>
+          <h1 id="shopName">Barber Queue</h1>
+          <p class="sub" id="shopSub">Live chairs and waiting time</p>
+        </div>
+        <span class="pill" id="openPill" hidden></span>
+      </div>
+      <div id="status" class="msg">Loading…</div>
+      <div id="board" hidden>
+        <div class="stats">
+          <div class="stat"><b id="sFree">–</b><span>chairs free</span></div>
+          <div class="stat"><b id="sWait">–</b><span>people waiting</span></div>
+          <div class="stat"><b id="sEta">–</b><span>wait if you join now</span></div>
+        </div>
+        <div id="chairs" class="chairs"></div>
+      </div>
+      <form id="codeForm" class="center" hidden>
+        <label for="codeIn" style="color:#fff">Shop code</label>
+        <input id="codeIn" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="e.g. K7P2QM" required>
+        <button class="b white" type="submit" style="width:100%">See the queue</button>
+        <p class="sub" style="margin-top:14px">The code is on the QR poster at the shop, or ask your barber for the link.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="band" id="main" hidden>
+    <div class="wrap grid2">
+      <div>
+        <div id="joinCard" class="card" hidden>
+          <h2>Join the queue</h2>
+          <form id="joinForm">
+            <label for="jName">Your first name</label>
+            <input id="jName" maxlength="30" autocomplete="given-name" required>
+            <label for="jSvc">Service</label>
+            <select id="jSvc"></select>
+            <p class="err" id="joinErr"></p>
+            <button class="b red" type="submit" style="width:100%" id="joinBtn">Get my token</button>
+          </form>
+          <p class="note">You’ll get a token number and a live wait time. Keep this page open; it beeps when you’re next.</p>
+        </div>
+        <div id="closedCard" class="card" hidden>
+          <h2>Closed right now</h2>
+          <p>The shop isn’t taking new people in the queue at the moment. Check back when it opens.</p>
+        </div>
+        <div id="tokenCard" class="card token" hidden>
+          <p>Your token</p>
+          <div class="num" id="tNum"></div>
+          <p class="big" id="tLine"></p>
+          <p class="note" id="tSub"></p>
+          <button class="b ghost" id="leaveBtn" style="margin-top:14px;width:100%">Leave the queue</button>
+        </div>
+        <div id="doneCard" class="card token" hidden>
+          <h2 id="doneTitle">Thanks for visiting</h2>
+          <p id="doneText"></p>
+          <button class="b red" id="againBtn" style="width:100%">Join again</button>
+        </div>
+      </div>
+      <div>
+        <h2>Queue</h2>
+        <ul class="q" id="queue"></ul>
+        <p class="note">Wait times are worked out from each service’s usual length and how long each chair has been busy.</p>
+      </div>
+    </div>
+  </section>
+  <p class="foot">Barber Queue · <a href="app.html" id="barberLink">For barbers</a> · <a href="https://appbucket.in/#/app/barber-queue">Get the app</a></p>
+</div>
+<div id="tv" hidden></div>
+<script src="../vendor/qrcode.js"></script>
+<script type="module" src="customer.js"></script>
+</body>
+</html>

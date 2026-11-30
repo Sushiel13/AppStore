@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// Barber Queue security rules (Firebase console → Firestore Database → Rules).
+// shops/{code}            one shop; only its owner (a signed-in barber) can change it.
+// shops/{code}/queue/{id} people in the queue; customers can add themselves and leave.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isBarber() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function shop(code) { return get(/databases/$(database)/documents/shops/$(code)).data; }
+    function ownsShop(code) { return signedIn() && shop(code).ownerUid == request.auth.uid; }
+
+    match /shops/{code} {
+      allow read: if true;
+
+      allow create: if isBarber()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.chairs is list && request.resource.data.chairs.size() <= 12;
+
+      // The owner can change anything except who owns it.
+      // Anyone signed in may only take the next token number (used when joining the queue).
+      allow update: if signedIn() && (
+        (resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.chairs.size() <= 12)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nextToken', 'tokenDay'])
+          && request.resource.data.nextToken ==
+               (resource.data.tokenDay == request.resource.data.tokenDay ? resource.data.nextToken + 1 : 1))
+      );
+
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /queue/{entry} {
+        allow read: if true;
+
+        allow create: if signedIn() && (
+          ownsShop(code)
+          || (request.resource.data.uid == request.auth.uid
+            && request.resource.data.walkin == false
+            && request.resource.data.status == 'waiting'
+            && request.resource.data.name is string
+            && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 30
+            && request.resource.data.keys().hasOnly(['name', 'service', 'uid', 'walkin', 'token', 'day', 'status', 'joinedAt'])
+            && shop(code).open == true)
+        );
+
+        // The barber can update anyone; a customer can only mark their own place as left.
+        allow update: if signedIn() && (
+          ownsShop(code)
+          || (resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && request.resource.data.status == 'left')
+        );
+
+        allow delete: if ownsShop(code);
+      }
+    }
+  }
+}

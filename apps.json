@@ -934,6 +934,148 @@
       ],
       "reviews": [],
       "baseDownloads": 0
+    },
+    {
+      "id": "barber-queue",
+      "name": "Barber Queue",
+      "tagline": "Live queue for barber shops: free chairs, tokens and waiting time on every customer's phone.",
+      "category": "productivity",
+      "tags": [
+        "barber",
+        "salon",
+        "queue",
+        "token",
+        "waiting time",
+        "haircut",
+        "walk-in",
+        "appointment",
+        "shop",
+        "parlour",
+        "qr code"
+      ],
+      "icon": "apps/barber-queue/icon.png",
+      "color": "#C81E32",
+      "apk": "apps/barber-queue/BarberQueue.apk",
+      "package": "com.appbucket.barberqueue",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "updated": "2026-11-30",
+      "released": "2026-11-30",
+      "size": "–",
+      "minAndroid": "7.0",
+      "price": "Free",
+      "ads": false,
+      "inAppPurchases": false,
+      "contentRating": "Everyone",
+      "languages": [
+        "English"
+      ],
+      "permissions": [
+        "Internet"
+      ],
+      "website": "https://appbucket.in/barber/",
+      "privacy": "apps/barber-queue/privacy.html",
+      "shareText": "Barber Queue: free app that shows your barber shop's free chairs and live waiting time on customers' phones, with tokens and a QR code.",
+      "screenshots": [
+        {
+          "src": "apps/barber-queue/shots/1-chairs.jpg",
+          "caption": "Every chair live: free, busy or on break"
+        },
+        {
+          "src": "apps/barber-queue/shots/2-customer-token.jpg",
+          "caption": "Customers get a token and live wait time"
+        },
+        {
+          "src": "apps/barber-queue/shots/3-walk-in.jpg",
+          "caption": "Add walk-ins and call the next customer"
+        },
+        {
+          "src": "apps/barber-queue/shots/4-share-qr.jpg",
+          "caption": "QR code and link for your shop"
+        },
+        {
+          "src": "apps/barber-queue/shots/5-customer-live.jpg",
+          "caption": "What customers see on their phone"
+        },
+        {
+          "src": "apps/barber-queue/shots/6-today.jpg",
+          "caption": "Customers served and takings today"
+        },
+        {
+          "src": "apps/barber-queue/shots/7-tv-display.jpg",
+          "caption": "TV display for the shop"
+        }
+      ],
+      "about": "No more crowded benches and \"how long, bhaiya?\". Barber Queue gives your shop a live queue. You tap the chair when you start and finish a customer; customers scan your shop's QR code and see how many chairs are free, how many people are waiting and how long they'll wait. They can take a token from home and come in when they're nearly next, and their phone beeps when it's their turn.\n\nThe barber uses this app. Customers don't need to install anything: the QR code opens the live queue in their browser.\n\nFree, no ads. Works for one chair or twelve.",
+      "features": [
+        {
+          "title": "Live chairs",
+          "points": [
+            "Mark each chair free, busy or on break",
+            "Call the next customer in one tap",
+            "Serve someone out of turn when needed"
+          ]
+        },
+        {
+          "title": "Tokens and waiting time",
+          "points": [
+            "Customers join online and get a token number",
+            "Wait time worked out from each service's length and each chair's progress",
+            "Their phone beeps when they're next and when it's their turn"
+          ]
+        },
+        {
+          "title": "Walk-ins too",
+          "points": [
+            "Add people who walk in without a phone",
+            "Mark no-shows",
+            "Open or close the queue with one switch"
+          ]
+        },
+        {
+          "title": "Share your shop",
+          "points": [
+            "QR code and link to print or put on WhatsApp",
+            "TV display mode with tokens at each chair and who's next"
+          ]
+        },
+        {
+          "title": "Today's numbers",
+          "points": [
+            "Customers served and estimated takings",
+            "Average waiting time and no-shows",
+            "Your own services, minutes and prices"
+          ]
+        }
+      ],
+      "dataSafety": [
+        {
+          "icon": "info",
+          "title": "What goes online",
+          "text": "Your shop details and today's queue are stored in Google Firebase so customers' phones can see them live. Barbers sign in with email and password."
+        },
+        {
+          "icon": "phone",
+          "title": "Customers stay private",
+          "text": "Customers only give a first name; no phone number or account. Other customers see only the first letter."
+        },
+        {
+          "icon": "noads",
+          "title": "No ads, no tracking",
+          "text": "The app has no ads and no analytics."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-11-30",
+          "notes": [
+            "First release: live chairs, online tokens with waiting time, walk-ins, QR code and link, TV display and today's totals."
+          ]
+        }
+      ],
+      "reviews": [],
+      "baseDownloads": 0
     }
   ]
 }

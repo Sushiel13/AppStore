@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c81e32">
+<title>Barber Queue · Barber</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="pole" aria-hidden="true"></div>
+
+<!-- Loading / error -->
+<section class="band hero" id="loadView">
+  <div class="wrap"><h1>Barber Queue</h1><p class="sub" id="loadMsg">Loading…</p></div>
+</section>
+
+<!-- Sign in / create account -->
+<section id="authView" hidden>
+  <div class="band hero"><div class="wrap center"><h1>Barber Queue</h1><p class="sub">Run your shop’s queue from your phone. Customers see free chairs and their wait time live.</p></div></div>
+  <div class="band"><div class="wrap center">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabIn" aria-selected="true">Sign in</button>
+      <button role="tab" id="tabUp" aria-selected="false">Create account</button>
+    </div>
+    <form id="authForm" class="card">
+      <label for="aEmail">Email</label>
+      <input id="aEmail" type="email" autocomplete="email" required>
+      <label for="aPw">Password</label>
+      <input id="aPw" type="password" autocomplete="current-password" minlength="6" required>
+      <p class="err" id="authErr"></p>
+      <button class="b red" type="submit" id="authBtn" style="width:100%">Sign in</button>
+      <p class="note" style="text-align:center"><a href="#" id="forgot">Forgot password?</a></p>
+    </form>
+    <p class="note" style="text-align:center">Customer? <a href="index.html" id="custLink">Enter a shop code</a> to see the queue.</p>
+  </div></div>
+</section>
+
+<!-- First-time shop setup -->
+<section id="setupView" hidden>
+  <div class="band hero"><div class="wrap center"><h1>Set up your shop</h1><p class="sub">Takes a minute. You can change all of this later in Settings.</p></div></div>
+  <div class="band"><div class="wrap center">
+    <form id="setupForm" class="card">
+      <label for="sName">Shop name</label>
+      <input id="sName" maxlength="40" required placeholder="e.g. Royal Hair Studio">
+      <label for="sArea">Area (optional)</label>
+      <input id="sArea" maxlength="40" placeholder="e.g. Magarpatta, Pune">
+      <label for="sChairs">Number of chairs</label>
+      <select id="sChairs"></select>
+      <h3 style="margin-top:6px">Services</h3>
+      <div class="svc svc-h"><span>Name</span><span>Minutes</span><span>Price ₹</span><span></span></div>
+      <div id="setupSvcs"></div>
+      <button type="button" class="b ghost sm" id="setupAdd">+ Add service</button>
+      <p class="note">Minutes are used to work out the waiting time. Prices are only shown to customers and used for your daily total.</p>
+      <p class="err" id="setupErr"></p>
+      <button class="b red" type="submit" style="width:100%">Create my shop</button>
+    </form>
+    <p class="note" style="text-align:center"><a href="#" class="signout">Sign out</a></p>
+  </div></div>
+</section>
+
+<!-- Dashboard -->
+<section id="dash" hidden>
+  <div class="band hero">
+    <div class="wrap">
+      <div class="top">
+        <div><h1 id="dName"></h1><p class="sub" id="dSub"></p></div>
+        <button class="switch" id="openSw" role="switch" aria-checked="false"><i></i><span id="openTxt">Closed</span></button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sFree">–</b><span>chairs free</span></div>
+        <div class="stat"><b id="sWait">–</b><span>waiting</span></div>
+        <div class="stat"><b id="sEta">–</b><span>wait for new people</span></div>
+      </div>
+      <div id="chairs" class="chairs"></div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <div class="tabs" role="tablist" id="dTabs">
+        <button role="tab" data-tab="queue" aria-selected="true">Queue</button>
+        <button role="tab" data-tab="share" aria-selected="false">Share</button>
+        <button role="tab" data-tab="today" aria-selected="false">Today</button>
+        <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+      </div>
+
+      <div data-panel="queue" class="grid2">
+        <div>
+          <form id="walkForm" class="card">
+            <h2>Add a walk-in</h2>
+            <label for="wName">Name</label>
+            <input id="wName" maxlength="30" required>
+            <label for="wSvc">Service</label>
+            <select id="wSvc"></select>
+            <button class="b red" type="submit" style="width:100%">Add to queue</button>
+          </form>
+        </div>
+        <div>
+          <h2>Waiting</h2>
+          <ul class="q" id="queue"></ul>
+          <p class="note">“Serve” sends that person to the first free chair. “No-show” removes someone who didn’t come when called.</p>
+        </div>
+      </div>
+
+      <div data-panel="share" hidden>
+        <div class="grid2">
+          <div class="card" style="text-align:center">
+            <h2>Your shop’s QR code</h2>
+            <div class="qr" id="qr"></div>
+            <div class="code" id="code"></div>
+            <p class="note">Print this or show it at the counter. Customers scan it to see the queue and join.</p>
+          </div>
+          <div class="card">
+            <h2>Share the link</h2>
+            <code class="linkbox" id="link"></code>
+            <div class="acts">
+              <button class="b" id="copyLink">Copy link</button>
+              <a class="b ghost" id="waShare" target="_blank" rel="noopener">Share on WhatsApp</a>
+            </div>
+            <h3 style="margin-top:22px">TV display</h3>
+            <p>Open this on a TV, tablet or laptop in the shop. It shows the token at each chair, who’s next and the QR code.</p>
+            <a class="b ghost" id="tvLink" target="_blank" rel="noopener">Open TV display</a>
+          </div>
+        </div>
+      </div>
+
+      <div data-panel="today" hidden>
+        <div class="kpis" id="kpis"></div>
+        <h2>Finished today</h2>
+        <div class="scroll"><table><thead><tr><th>Token</th><th>Name</th><th>Service</th><th class="n">Waited</th><th class="n">Done</th></tr></thead><tbody id="doneRows"></tbody></table></div>
+        <p class="note">Totals use your service prices. Tokens start again from 1 each day.</p>
+      </div>
+
+      <div data-panel="settings" hidden>
+        <form id="setForm" class="card center" style="max-width:640px">
+          <h2>Shop settings</h2>
+          <label for="eName">Shop name</label>
+          <input id="eName" maxlength="40" required>
+          <label for="eArea">Area</label>
+          <input id="eArea" maxlength="40">
+          <label for="eChairs">Number of chairs</label>
+          <select id="eChairs"></select>
+          <h3 style="margin-top:6px">Services</h3>
+          <div class="svc svc-h"><span>Name</span><span>Minutes</span><span>Price ₹</span><span></span></div>
+          <div id="setSvcs"></div>
+          <button type="button" class="b ghost sm" id="setAdd">+ Add service</button>
+          <p class="err" id="setErr"></p>
+          <button class="b red" type="submit" style="width:100%">Save</button>
+        </form>
+        <div class="card center" style="max-width:640px">
+          <p>Signed in as <b id="who"></b></p>
+          <button class="b ghost signout" type="button">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<p class="foot">Barber Queue by AppBucket · <a href="../apps/barber-queue/privacy.html">Privacy</a></p>
+<script src="../vendor/qrcode.js"></script>
+<script type="module" src="barber.js"></script>
+</body>
+</html>

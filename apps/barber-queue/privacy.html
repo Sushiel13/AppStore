@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barber Queue Privacy</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121214);--ink:light-dark(#17171a,#f2f1ee);--soft:light-dark(#5b5b64,#a9a9b2);--line:light-dark(#e3e1dc,#2d2d33)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.band{background:#c81e32;color:#fff}.w{max-width:680px;margin:0 auto;padding:0 16px}.band .w{padding-block:32px 28px}
+h1{margin:0 0 4px;font-size:30px;line-height:1.2}.band p{margin:0;opacity:.9;font-size:14px}
+main.w{padding-block:20px 40px}h2{font-size:19px;margin:26px 0 6px}ul{padding-left:20px}li{margin:4px 0}a{color:#2457a6}
+.foot{color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding-top:14px;margin-top:30px}
+</style></head><body>
+<div class="band"><div class="w"><h1>Barber Queue privacy</h1><p>Last updated 30 November 2026</p></div></div>
+<main class="w">
+<p>Barber Queue helps a barber shop run a live queue: the barber marks chairs as free or busy, and customers see the waiting time and join from their phone. This page explains what is stored and who can see it.</p>
+<h2>Barbers</h2>
+<ul>
+<li>Your email address and password are used only to sign you in. Passwords are handled by Google Firebase Authentication and are never visible to us.</li>
+<li>Your shop name, area, number of chairs, services and prices are stored so customers can see them.</li>
+</ul>
+<h2>Customers</h2>
+<ul>
+<li>To join a queue you give a first name and pick a service. No phone number, email or account is needed.</li>
+<li>Your phone gets an anonymous ID so the page can show your own token. It is not linked to who you are.</li>
+<li>Other customers only see the first letter of your name. The barber sees the name you typed.</li>
+<li>Queue entries are kept by day. The barber can see today’s list to work out the number of customers served.</li>
+</ul>
+<h2>Where the data is kept</h2>
+<p>Shop and queue data is stored in Google Firebase (Cloud Firestore). It is not sold or shared, and it is not used for ads. The app has no ads and no tracking.</p>
+<h2>Notifications</h2>
+<p>If you allow it, the queue page can beep and show a notification on your own phone when it’s your turn. Nothing is sent to anyone else.</p>
+<h2>Removing data</h2>
+<p>A customer can leave the queue at any time. A barber can ask for their account and shop to be deleted by emailing <a href="mailto:sushiel.p@gmail.com">sushiel.p@gmail.com</a> (sushiel.p@gmail.com).</p>
+<p class="foot">Barber Queue is published by AppBucket, Pune. <a href="../../">appbucket.in</a></p>
+</main></body></html>

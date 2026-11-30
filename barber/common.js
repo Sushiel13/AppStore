@@ -70,7 +70,7 @@ export function estimate(shop, waiting, now = Date.now()) {
 
 // Barber chair picture; colour shows the chair's status.
 export function chairSVG(status) {
-  const seat = status === 'free' ? 'var(--blue)' : status === 'busy' ? 'var(--red)' : 'var(--gray)';
+  const seat = status === 'free' ? 'var(--green)' : status === 'busy' ? 'var(--red)' : 'var(--gray)';
   const person = status === 'busy'
     ? '<circle cx="62" cy="30" r="10" fill="currentColor" opacity=".8"/><rect x="51" y="41" width="24" height="22" rx="9" fill="currentColor" opacity=".8"/>'
     : '';

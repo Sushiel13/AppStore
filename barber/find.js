@@ -73,10 +73,10 @@ function shopCard(shop, fav) {
     </div>
     <div class="shop-stats">
       <span class="pill ${shop.open ? 'open' : 'closed'}">${shop.open ? 'Open' : 'Closed'}</span>
-      <span><b>${free}</b> of ${chairs.length} chairs free</span>
+      <span class="${free ? 'avail' : 'none'}"><b>${free}</b> of ${chairs.length} chairs free</span>
       <span><b>${waiting ? waiting.length : '…'}</b> waiting</span>
     </div>
-    <p class="big-wait">${esc(wait)}</p>
+    <p class="big-wait${shop.open && est && est.next != null && est.next < 60000 ? ' go' : ''}">${esc(wait)}</p>
     <a class="b red" href="${shopLink(shop.id)}">${shop.open ? 'See queue & book token' : 'See shop'}</a>
   </article>`;
 }

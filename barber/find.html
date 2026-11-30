@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c81e32">
+<title>Barber Queue · Find a shop</title>
+<meta name="description" content="Find a barber shop, see free chairs and the live waiting time, and book a token from your phone.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="pole" aria-hidden="true"></div>
+<section class="band hero">
+  <div class="wrap">
+    <h1>Skip the bench</h1>
+    <p class="sub" style="margin-bottom:16px">See free chairs and the waiting time at barber shops near you, and book a token before you leave home.</p>
+    <label for="q" style="color:#fff">Search by shop name or area</label>
+    <input id="q" type="search" autocomplete="off" placeholder="e.g. Magarpatta, Royal…">
+    <form id="codeForm" class="row" style="align-items:end">
+      <div><label for="codeIn" style="color:#fff">Or enter a shop code</label><input id="codeIn" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="e.g. K7P2QM" style="margin-bottom:0"></div>
+      <button class="b line-w" type="submit" style="flex:0 0 auto;min-height:48px">Open</button>
+    </form>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <div id="status" class="warn" hidden></div>
+    <div id="mineBox" hidden>
+      <h2>Your tokens today</h2>
+      <div id="mine" class="shops"></div>
+    </div>
+    <div id="favBox" hidden>
+      <h2>Saved shops</h2>
+      <div id="favs" class="shops"></div>
+    </div>
+    <h2 id="allTitle">Shops</h2>
+    <div id="shops" class="shops"><p class="empty">Loading shops…</p></div>
+    <p class="note">Wait times are estimates from each shop’s live queue. Shops show here when the barber uses Barber Queue.</p>
+  </div>
+</section>
+<p class="foot">Barber Queue by AppBucket · <a href="app.html" id="barberLink">For barbers</a> · <a href="../apps/barber-queue/privacy.html">Privacy</a></p>
+<script type="module" src="find.js"></script>
+</body>
+</html>

@@ -65,6 +65,9 @@ export function mockApi() {
         cb(Object.entries(q).map(([id, e]) => ({ id, ...e })).filter((e) => e.day === day));
       });
     },
+    watchShops(cb) {
+      return sub(() => cb(Object.entries(load().shops || {}).filter(([, v]) => v.listed === true).map(([id, v]) => ({ id, ...v }))));
+    },
     findMyShop(uid) {
       const s = Object.entries(load().shops || {}).find(([, v]) => v.ownerUid === uid);
       return later(s ? { id: s[0], ...s[1] } : null);

@@ -2,7 +2,7 @@ import { loadApi, isMock } from './api.js';
 import { $, $$, esc, approx, today, fmtWait, fmtTime, rupees, serviceOf, waitingOf, estimate, chairSVG, qrSVG, toast, friendlyError, shopUrl, DEFAULT_SERVICES } from './common.js';
 
 const keep = isMock() ? '&mock=1' : '';
-if (isMock()) $('#custLink').href = 'index.html?mock=1';
+if (isMock()) { $('#custLink').href = 'index.html?mock=1'; $('#kioskLink').href = 'kiosk.html?mock=1'; }
 const views = ['loadView', 'authView', 'setupView', 'dash'];
 const show = (id) => views.forEach((v) => ($('#' + v).hidden = v !== id));
 
@@ -69,7 +69,13 @@ function stopWatching() { unsub.forEach((f) => f && f()); unsub = []; shop = nul
 
 function watch(id) {
   shopId = id;
-  unsub.push(api.watchShop(id, (s) => { shop = s; if (s) { show('dash'); renderDash(); } }, (e) => toast(friendlyError(e))));
+  unsub.push(api.watchShop(id, (s) => {
+    shop = s;
+    if (!s) return;
+    if (s.listed === undefined) api.updateShop(id, { listed: true }).catch(() => {});
+    show('dash');
+    renderDash();
+  }, (e) => toast(friendlyError(e))));
   unsub.push(api.watchQueue(id, today(), (list) => { entries = list; if (shop) renderDash(); }, (e) => toast(friendlyError(e))));
 }
 
@@ -130,6 +136,7 @@ $('#setupForm').addEventListener('submit', async (e) => {
       name: $('#sName').value.trim().slice(0, 40),
       area: $('#sArea').value.trim().slice(0, 40),
       open: true,
+      listed: true,
       chairs: Array.from({ length: n }, () => ({ status: 'free' })),
       services,
       nextToken: 0,
@@ -220,6 +227,7 @@ function renderDash() {
 function fillSettings() {
   $('#eName').value = shop.name || '';
   $('#eArea').value = shop.area || '';
+  $('#eListed').checked = shop.listed !== false;
   chairOpts($('#eChairs'), (shop.chairs || []).length || 1);
   fillSvcs($('#setSvcs'), shop.services || DEFAULT_SERVICES);
   $('#who').textContent = user?.email || '';
@@ -309,7 +317,7 @@ $('#setForm').addEventListener('submit', (e) => {
     chairs = chairs.slice(0, n);
   }
   while (chairs.length < n) chairs.push({ status: 'free' });
-  run(() => api.updateShop(shopId, { name: $('#eName').value.trim().slice(0, 40), area: $('#eArea').value.trim().slice(0, 40), services, chairs }), 'Settings saved.');
+  run(() => api.updateShop(shopId, { name: $('#eName').value.trim().slice(0, 40), area: $('#eArea').value.trim().slice(0, 40), listed: $('#eListed').checked, services, chairs }), 'Settings saved.');
 });
 
 $('#copyLink').onclick = async () => {

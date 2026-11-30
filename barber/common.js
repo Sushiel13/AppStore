@@ -149,3 +149,33 @@ export function chime() {
     });
   } catch {}
 }
+
+// ---- Customer's own tokens and favourite shops (kept on this phone) ----
+const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+export function myTokens() {
+  const day = today();
+  return readJSON('bq-my', []).filter((t) => t.day === day);
+}
+export function saveMyToken(code, id, token) {
+  const list = myTokens().filter((t) => t.code !== code);
+  list.unshift({ code, id, token, day: today() });
+  writeJSON('bq-my', list.slice(0, 10));
+}
+export function forgetMyToken(code) { writeJSON('bq-my', myTokens().filter((t) => t.code !== code)); }
+
+export const favourites = () => readJSON('bq-fav', []);
+export function toggleFavourite(code) {
+  const f = favourites();
+  const i = f.indexOf(code);
+  if (i >= 0) f.splice(i, 1); else f.unshift(code);
+  writeJSON('bq-fav', f.slice(0, 30));
+  return i < 0;
+}
+export function rememberVisit(code) {
+  const r = readJSON('bq-recent', []).filter((c) => c !== code);
+  r.unshift(code);
+  writeJSON('bq-recent', r.slice(0, 10));
+}
+export const recentShops = () => readJSON('bq-recent', []);

@@ -46,6 +46,11 @@ export async function loadApi() {
       const q = F.query(F.collection(db, 'shops', shopId, 'queue'), F.where('day', '==', day));
       return F.onSnapshot(q, (s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onErr);
     },
+    // Shops listed in the customer app, live.
+    watchShops(cb, onErr) {
+      const q = F.query(F.collection(db, 'shops'), F.where('listed', '==', true), F.limit(300));
+      return F.onSnapshot(q, (s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() }))), onErr);
+    },
     async findMyShop(uid) {
       const s = await F.getDocs(F.query(F.collection(db, 'shops'), F.where('ownerUid', '==', uid), F.limit(1)));
       return s.empty ? null : { id: s.docs[0].id, ...s.docs[0].data() };

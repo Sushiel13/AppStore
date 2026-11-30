@@ -19,10 +19,14 @@
     <div class="wrap">
       <div class="top">
         <div>
+          <a href="find.html" id="allShops" class="back">← All shops</a>
           <h1 id="shopName">Barber Queue</h1>
           <p class="sub" id="shopSub">Live chairs and waiting time</p>
         </div>
-        <span class="pill" id="openPill" hidden></span>
+        <div class="acts" style="flex:0 0 auto;align-items:center">
+          <span class="pill" id="openPill" hidden></span>
+          <button class="b line-w sm" id="favBtn" hidden aria-pressed="false">☆ Save shop</button>
+        </div>
       </div>
       <div id="status" class="msg">Loading…</div>
       <div id="board" hidden>
@@ -46,16 +50,16 @@
     <div class="wrap grid2">
       <div>
         <div id="joinCard" class="card" hidden>
-          <h2>Join the queue</h2>
+          <h2>Book a token</h2>
           <form id="joinForm">
             <label for="jName">Your first name</label>
             <input id="jName" maxlength="30" autocomplete="given-name" required>
             <label for="jSvc">Service</label>
             <select id="jSvc"></select>
             <p class="err" id="joinErr"></p>
-            <button class="b red" type="submit" style="width:100%" id="joinBtn">Get my token</button>
+            <button class="b red" type="submit" style="width:100%" id="joinBtn">Book my token</button>
           </form>
-          <p class="note">You’ll get a token number and a live wait time. Keep this page open; it beeps when you’re next.</p>
+          <p class="note">You’ll get a token number and a live wait time. Come to the shop when you’re nearly next; this page beeps when it’s your turn.</p>
         </div>
         <div id="closedCard" class="card" hidden>
           <h2>Closed right now</h2>
@@ -81,7 +85,7 @@
       </div>
     </div>
   </section>
-  <p class="foot">Barber Queue · <a href="app.html" id="barberLink">For barbers</a> · <a href="https://appbucket.in/#/app/barber-queue">Get the app</a></p>
+  <p class="foot">Barber Queue · <a href="find.html" id="findLink">Find a shop</a> · <a href="app.html" id="barberLink">For barbers</a> · <a href="https://appbucket.in/#/app/barber-queue">Get the app</a></p>
 </div>
 <div id="tv" hidden></div>
 <script src="../vendor/qrcode.js"></script>

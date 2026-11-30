@@ -1,11 +1,14 @@
 import { loadApi, isMock } from './api.js';
-import { $, esc, approx, today, fmtWait, serviceOf, waitingOf, estimate, chairSVG, qrSVG, toast, friendlyError, chime, shopUrl } from './common.js';
+import { $, esc, approx, today, saveMyToken, forgetMyToken, favourites, toggleFavourite, rememberVisit, fmtWait, serviceOf, waitingOf, estimate, chairSVG, qrSVG, toast, friendlyError, chime, shopUrl } from './common.js';
 
 const params = new URLSearchParams(location.search);
 const code = (params.get('s') || '').trim().toUpperCase();
 const tvMode = params.has('tv');
 const keep = isMock() ? '&mock=1' : '';
-if (isMock()) $('#barberLink').href = 'app.html?mock=1';
+if (isMock()) {
+  $('#barberLink').href = 'app.html?mock=1';
+  $('#findLink').href = $('#allShops').href = 'find.html?mock=1';
+}
 
 let api, shop, entries = [], me = null, loadedShop = false, loadedQueue = false, busy = false;
 let lastStatus = null, lastAhead = null;
@@ -18,7 +21,9 @@ function setStatus(text) {
   s.textContent = text || '';
 }
 
-if (!code) {
+if (!code && !params.has('enter')) {
+  location.replace('find.html' + (isMock() ? '?mock=1' : ''));
+} else if (!code) {
   $('#codeForm').hidden = false;
   setStatus('');
   $('#shopSub').textContent = 'See free chairs and the live wait at your barber shop, and join the queue from your phone.';
@@ -72,6 +77,11 @@ function render() {
   document.title = shop.name + ' · Queue';
   $('#shopName').textContent = shop.name;
   $('#shopSub').textContent = shop.area ? shop.area + ' · live chairs and waiting time' : 'Live chairs and waiting time';
+  rememberVisit(code);
+  const fav = favourites().includes(code);
+  $('#favBtn').hidden = false;
+  $('#favBtn').textContent = fav ? '★ Saved' : '☆ Save shop';
+  $('#favBtn').setAttribute('aria-pressed', fav);
   const pill = $('#openPill');
   pill.hidden = false;
   pill.className = 'pill ' + (shop.open ? 'open' : 'closed');
@@ -169,6 +179,7 @@ $('#joinForm').addEventListener('submit', async (e) => {
     me = u;
     const r = await api.joinQueue(code, { name, service: $('#jSvc').value, uid: u.uid, walkin: false });
     localStorage.setItem(entryKey(), r.id);
+    saveMyToken(code, r.id, r.token);
     localStorage.setItem('bq-name', name);
     lastStatus = 'waiting';
     lastAhead = null;
@@ -190,6 +201,7 @@ $('#leaveBtn').addEventListener('click', async () => {
   try {
     await api.updateEntry(code, my.id, { status: 'left' });
     localStorage.removeItem(entryKey());
+    forgetMyToken(code);
     toast('You’ve left the queue.');
   } catch (err) {
     toast(friendlyError(err));
@@ -198,8 +210,14 @@ $('#leaveBtn').addEventListener('click', async () => {
   }
 });
 
+$('#favBtn').addEventListener('click', () => {
+  toast(toggleFavourite(code) ? 'Shop saved. Find it at the top of All shops.' : 'Removed from saved shops.');
+  render();
+});
+
 $('#againBtn').addEventListener('click', () => {
   localStorage.removeItem(entryKey());
+  forgetMyToken(code);
   const my = mine();
   if (my) my.status = 'left';
   render();

@@ -98,6 +98,11 @@
             <select id="wSvc"></select>
             <button class="b red" type="submit" style="width:100%">Add to queue</button>
           </form>
+          <div class="card">
+            <h2>Walk-in token screen</h2>
+            <p>Put a tablet or spare phone at the counter. Walk-in customers pick their service, type their name and get a token number, without you stopping work.</p>
+            <a class="b" id="kioskLink" href="kiosk.html">Open walk-in token screen</a>
+          </div>
         </div>
         <div>
           <h2>Waiting</h2>
@@ -144,6 +149,7 @@
           <input id="eArea" maxlength="40">
           <label for="eChairs">Number of chairs</label>
           <select id="eChairs"></select>
+          <label class="check"><input type="checkbox" id="eListed"> Show my shop in the Barber Queue customer app, so people nearby can find it</label>
           <h3 style="margin-top:6px">Services</h3>
           <div class="svc svc-h"><span>Name</span><span>Minutes</span><span>Price ₹</span><span></span></div>
           <div id="setSvcs"></div>

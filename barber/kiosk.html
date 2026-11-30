@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c81e32">
+<title>Barber Queue · Walk-in tokens</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="kiosk">
+<div class="pole" aria-hidden="true"></div>
+<div class="kwrap">
+  <div class="khead">
+    <div><h1 id="kName">Barber Queue</h1><p class="sub" id="kSub">Walk-in tokens</p></div>
+    <div class="kstats">
+      <div class="stat"><b id="kFree">–</b><span>chairs free</span></div>
+      <div class="stat"><b id="kWait">–</b><span>waiting</span></div>
+      <div class="stat"><b id="kEta">–</b><span>wait now</span></div>
+    </div>
+  </div>
+
+  <div class="kmain">
+    <div id="kMsg"><p class="big">Loading…</p></div>
+
+    <form id="kForm" hidden>
+      <h2>Get your token</h2>
+      <p class="big" style="margin-bottom:4px">1. Choose your service</p>
+      <div class="tiles" id="kTiles"></div>
+      <p class="big" style="margin-bottom:8px">2. Your name</p>
+      <input id="kNameIn" maxlength="30" autocomplete="off" placeholder="First name" style="font-size:20px;min-height:58px">
+      <p class="err" id="kErr"></p>
+      <button class="b red kbig" type="submit" id="kBtn" style="width:100%">Get my token</button>
+    </form>
+
+    <div id="kRes" class="kres" hidden>
+      <p class="big" style="margin:0">Your token</p>
+      <div class="num" id="kNum"></div>
+      <p class="big" id="kLine"></p>
+      <p class="note" id="kHint">Please take a seat. We’ll call your number.</p>
+      <button class="b ghost kbig" id="kDone" style="margin-top:16px;min-width:220px">Done</button>
+    </div>
+  </div>
+
+  <div class="kfoot">
+    <div style="display:flex;align-items:center;gap:14px"><div class="qr" id="kQr"></div><div>Have a phone? Scan to see the live queue<br>and your wait time.</div></div>
+    <button class="b line-w sm hold" id="kExit" type="button"><i></i><span>Hold to exit</span></button>
+  </div>
+</div>
+<script src="../vendor/qrcode.js"></script>
+<script type="module" src="kiosk.js"></script>
+</body>
+</html>

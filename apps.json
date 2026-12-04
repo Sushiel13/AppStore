@@ -64,9 +64,9 @@
       "color": "#13235b",
       "apk": "apps/house-help-tracker/HouseHelpTracker.apk",
       "package": "com.sushil.househelp",
-      "version": "1.27",
-      "versionCode": 28,
-      "updated": "2026-11-19",
+      "version": "1.28",
+      "versionCode": 29,
+      "updated": "2026-12-04",
       "released": "2026-10-19",
       "size": "4.6 MB",
       "minAndroid": "8.0",
@@ -189,6 +189,15 @@
       ],
       "changelog": [
         {
+          "version": "1.28",
+          "date": "2026-12-04",
+          "notes": [
+            "Work not done: if your house help does more than one kind of work (for example dusting, floor mopping and utensils) and skips one of them on a day, open that day and tap the work that wasn't done. Only that work's share of the day's pay is cut. On a half day, half of it is cut.",
+            "The day shows a red line in the calendar, and \"Work not done\" appears in the pay details, the pay slip and the monthly report.",
+            "To use it, list each kind of work with its amount in the person's details (Edit → Add work)."
+          ]
+        },
+        {
           "version": "1.27",
           "date": "2026-11-19",
           "notes": [
@@ -281,13 +290,6 @@
           "notes": [
             "Monthly, weekly or per-day pay.",
             "Temporary help with an exit date."
-          ]
-        },
-        {
-          "version": "1.16",
-          "date": "2026-11-02",
-          "notes": [
-            "Monthly report for all house help, ready to send on WhatsApp."
           ]
         }
       ],

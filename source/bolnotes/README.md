@@ -26,3 +26,5 @@ Set the repository secret `BOLNOTES_KEYSTORE_B64` (base64 of a release keystore,
 
 - Android doesn't let apps record the phone-call line. Put calls on speaker, or import the file from the phone's own call recorder.
 - On Gemini's free tier there are per-minute and daily limits, and Google may use free-tier data to improve its products. Enabling billing on the key removes both.
+
+The built-in key comes from the repository secret `GEMINI_API_KEY` (passed with `--dart-define=GEMINI_KEY`). Each build checks it and writes the result to `6-key.log` on the log branch.

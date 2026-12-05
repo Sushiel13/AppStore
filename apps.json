@@ -1219,6 +1219,124 @@
       ],
       "reviews": [],
       "baseDownloads": 0
+    },
+    {
+      "id": "bolnotes",
+      "name": "BolNotes",
+      "tagline": "Record any conversation in English, Hindi or Marathi and get the full transcript and AI notes.",
+      "category": "productivity",
+      "tags": [
+        "transcript",
+        "voice recorder",
+        "meeting notes",
+        "marathi",
+        "hindi",
+        "speech to text",
+        "call recording",
+        "notes",
+        "ai",
+        "minutes",
+        "interview",
+        "hinglish"
+      ],
+      "icon": "apps/bolnotes/icon.png",
+      "color": "#5B3FD6",
+      "apk": "apps/bolnotes/BolNotes.apk",
+      "package": "com.appbucket.bolnotes",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "updated": "2026-12-05",
+      "released": "2026-12-05",
+      "size": "30.9 MB",
+      "minAndroid": "7.0",
+      "price": "Free",
+      "ads": false,
+      "inAppPurchases": false,
+      "contentRating": "Everyone",
+      "languages": [
+        "English"
+      ],
+      "permissions": [
+        "Microphone (only while you record)",
+        "Notifications (shows that recording is on)",
+        "Internet (sends audio to Google Gemini for the transcript)",
+        "Run in the background (keeps recording with the screen off)"
+      ],
+      "website": "",
+      "privacy": "apps/bolnotes/privacy.html",
+      "shareText": "BolNotes: record any conversation in English, Hindi or Marathi and get the full transcript with who said what, plus AI notes and to-dos.",
+      "screenshots": [],
+      "about": "Tap Record, talk, tap Stop. BolNotes writes down everything that was said, word for word, with who said what and when, and then gives you clear notes: a summary, key points, decisions, action items and important numbers and dates.\n\nIt understands English, हिंदी and मराठी, even when people mix them in one sentence. Get the transcript in Devanagari or Roman letters, with an English translation of every line.\n\nWorks for meetings, interviews, classes, doctor or lawyer visits, family discussions and calls on speaker. Already have a call recording or a voice note? Import it.\n\nOne-time setup: paste a free Google Gemini API key (takes a minute; the app shows you how). Your recordings and notes stay on your phone. No account, no ads.\n\nPlease tell people before you record them.",
+      "features": [
+        {
+          "title": "Full transcript",
+          "points": [
+            "Every word, nothing skipped",
+            "Speakers separated by voice; give them names",
+            "Tap any line to hear it"
+          ]
+        },
+        {
+          "title": "English, Hindi and Marathi",
+          "points": [
+            "Mixed speech in one sentence",
+            "Devanagari or Roman letters",
+            "English translation of every line"
+          ]
+        },
+        {
+          "title": "AI notes",
+          "points": [
+            "Summary, key points and decisions",
+            "Action items with who and when, tick them off",
+            "Notes in English, हिंदी or मराठी"
+          ]
+        },
+        {
+          "title": "Records anything",
+          "points": [
+            "Keeps recording with the screen locked",
+            "Pause and resume",
+            "Import call recordings and voice notes (MP3, M4A, WAV, OGG…)"
+          ]
+        },
+        {
+          "title": "Find and share",
+          "points": [
+            "Search across every conversation",
+            "Share notes and transcript on WhatsApp or email",
+            "Long meetings (1 hour+) supported"
+          ]
+        }
+      ],
+      "dataSafety": [
+        {
+          "icon": "phone",
+          "title": "Saved on your phone",
+          "text": "Recordings, transcripts and notes are stored only on the device. No account."
+        },
+        {
+          "icon": "info",
+          "title": "What goes online",
+          "text": "To make a transcript, the audio is sent with your own key straight to Google's Gemini API and deleted there when done. Nothing is sent to AppBucket."
+        },
+        {
+          "icon": "noads",
+          "title": "No ads, no tracking",
+          "text": "The app has no ads, no analytics and no tracking."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-05",
+          "notes": [
+            "First release: record, full transcript in English, Hindi and Marathi with speakers, AI notes, import audio, search and share."
+          ]
+        }
+      ],
+      "reviews": [],
+      "baseDownloads": 0
     }
   ]
 }

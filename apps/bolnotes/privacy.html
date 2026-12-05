@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BolNotes Privacy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: single readable column, navy app band on top */
+:root{--bg:#f2f5fb;--surface:#ffffff;--ink:#0f1a3c;--muted:#5d6782;--line:#e3e8f1;--navy:#13235b;--sky:#2477c9;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1126;--surface:#121a36;--ink:#e6ebf7;--muted:#a3adc7;--line:#26304f;--navy:#13235b;--sky:#5cc8fa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1126;--surface:#121a36;--ink:#e6ebf7;--muted:#a3adc7;--line:#26304f;--navy:#13235b;--sky:#5cc8fa;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.6}
+.band{background:var(--navy);color:#fff}
+.w{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band .w{padding-block:36px 32px}
+.k{color:#7dd3fc;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+h1{margin:6px 0 4px;font-size:30px;line-height:1.2;text-wrap:balance}
+.band p{margin:0;color:#c9d6f5;font-size:14px}
+main.w{padding-block:28px 48px}
+h2{font-size:19px;margin:28px 0 8px;text-wrap:balance}
+p,li{max-width:65ch}
+ul{padding-left:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+a{color:var(--sky)}
+</style></head><body>
+<div class="band"><div class="w"><div class="k">BolNotes</div><h1>Privacy policy</h1><p>Effective 5 December 2026 (version 1.0)</p></div></div>
+<main class="w">
+  <div class="card"><strong>In short:</strong> BolNotes records conversations you choose to record and makes a transcript and notes. Your recordings, transcripts and notes are saved only on your phone. To make a transcript, the audio is sent, with your own Gemini API key, directly to Google's Gemini API. There is no BolNotes server, account, ads or tracking.</div>
+  <h2>What the app stores on your phone</h2>
+  <ul>
+    <li>Your recordings and imported audio files</li>
+    <li>Transcripts, speaker names, notes and action-item ticks</li>
+    <li>Your settings, including your Gemini API key</li>
+  </ul>
+  <p>This is kept in the app's private storage. Other apps can't read it.</p>
+  <h2>Microphone</h2>
+  <p>The microphone is used only while you are recording, which you start and stop yourself. A notification is shown the whole time. The app can't record phone calls.</p>
+  <h2>What is sent online, and to whom</h2>
+  <p>When a transcript is made, the audio file and the transcript text are sent over an encrypted connection to Google's Gemini API, using the API key you entered. Nothing goes to us. The uploaded audio is deleted from Google's side when the transcript is finished (Google also deletes uploaded files automatically after 48 hours).</p>
+  <p>Google handles this data under its <a href="https://ai.google.dev/gemini-api/terms">Gemini API terms</a> and <a href="https://policies.google.com/privacy">privacy policy</a>. On Google's free tier, Google may use the content to improve its products; if you turn on billing for your key, it does not. For private or work conversations, consider a billed key.</p>
+  <h2>Recording other people</h2>
+  <p>Tell people before you record them and get their agreement. You are responsible for following the law where you record.</p>
+  <h2>Analytics, ads and tracking</h2>
+  <p>The app has no ads, no analytics and no tracking tools, and no account.</p>
+  <h2>Deleting your data</h2>
+  <p>Delete a recording from its menu, clear the app's storage in Android Settings, or uninstall the app. Sharing is only done when you tap Share.</p>
+  <h2>Children</h2>
+  <p>The app is not directed at children.</p>
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new effective date.</p>
+  <h2>Contact</h2>
+  <p>Questions about this policy: <a href="mailto:sushiel.p@gmail.com">sushiel.p@gmail.com</a></p>
+</main>
+</body></html>

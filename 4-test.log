@@ -1,0 +1,7 @@
+
+✅ parses plain and fenced JSON
+✅ repairs a reply cut off mid-segment
+✅ repairs a reply cut off after a key
+✅ timestamps
+
+🎉 4 tests passed.

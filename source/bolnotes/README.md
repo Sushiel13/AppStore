@@ -12,7 +12,7 @@ Records any conversation and turns it into a full transcript (who said what, wit
 ## How it works
 
 No server. The app calls Google's Gemini API directly with the user's own free API key (from aistudio.google.com/apikey):
-audio is uploaded with the Files API, transcribed with `generateContent`, the notes are written from the transcript, then the uploaded file is deleted. Everything is stored only on the phone (`recordings/<id>.aac` + `<id>.json`).
+audio is uploaded with the Files API, transcribed with `generateContent`, the notes are written from the transcript, then the uploaded file is deleted. Everything is stored only on the phone (`recordings/<id>.m4a` + `<id>.json`).
 
 The model is chosen automatically (`gemini-flash-latest`, falling back to the newest Flash model the key can use); it can be picked by hand in Settings.
 

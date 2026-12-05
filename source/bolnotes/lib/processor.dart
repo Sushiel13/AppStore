@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'gemini.dart';
 import 'json_util.dart';
-import 'keep_alive.dart';
+import 'background.dart';
 import 'models.dart';
 import 'store.dart';
 
@@ -27,7 +27,7 @@ class Processor {
       return;
     }
     _running.add(r.id);
-    await KeepAlive.processing(true);
+    await Background.processing(true);
     final g = Gemini(Settings.apiKey);
     try {
       r.error = '';
@@ -57,7 +57,7 @@ class Processor {
       await store.save(r);
     } finally {
       _running.remove(r.id);
-      await KeepAlive.processing(false);
+      await Background.processing(false);
     }
   }
 
@@ -65,7 +65,7 @@ class Processor {
   static Future<void> redoNotes(Recording r) async {
     if (_running.contains(r.id) || r.segments.isEmpty) return;
     _running.add(r.id);
-    await KeepAlive.processing(true);
+    await Background.processing(true);
     try {
       r.error = '';
       await _notes(Gemini(Settings.apiKey), r);
@@ -79,7 +79,7 @@ class Processor {
       await Store.instance.save(r);
     } finally {
       _running.remove(r.id);
-      await KeepAlive.processing(false);
+      await Background.processing(false);
     }
   }
 
@@ -87,7 +87,7 @@ class Processor {
     r.status = s;
     r.progress = text;
     Store.instance.touch();
-    await KeepAlive.updateText(text);
+    await Background.updateText(text);
   }
 
   static Future<void> _upload(Gemini g, Recording r) async {

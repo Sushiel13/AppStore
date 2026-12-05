@@ -48,7 +48,7 @@ class Settings {
 }
 
 /// Every recording is two files in the app's private folder:
-/// `<id>.aac` (or the imported file) and `<id>.json` (transcript + notes).
+/// `<id>.m4a` (or the imported file) and `<id>.json` (transcript + notes).
 class Store extends ChangeNotifier {
   Store._();
   static final Store instance = Store._();

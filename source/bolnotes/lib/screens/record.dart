@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:record/record.dart';
 
 import '../json_util.dart';
-import '../keep_alive.dart';
+import '../background.dart';
 import '../models.dart';
 import '../store.dart';
 
@@ -39,7 +39,7 @@ class _RecordScreenState extends State<RecordScreen> {
     _tick?.cancel();
     _ampSub?.cancel();
     _rec.dispose();
-    if (_started) KeepAlive.recording(false);
+    if (_started) Background.recording(false);
     super.dispose();
   }
 
@@ -65,21 +65,21 @@ class _RecordScreenState extends State<RecordScreen> {
       setState(() => _error = 'BolNotes needs microphone permission to record. Allow it in Android Settings → Apps → BolNotes → Permissions.');
       return;
     }
-    await KeepAlive.askNotificationPermission();
-    await KeepAlive.recording(true);
+    await Background.askNotificationPermission();
+    await Background.recording(true);
     try {
       await _rec.start(
         const RecordConfig(
-          encoder: AudioEncoder.aacAdts,
+          encoder: AudioEncoder.aacLc,
           sampleRate: 16000,
           numChannels: 1,
           bitRate: 48000,
           autoGain: true,
         ),
-        path: '${Store.instance.dir.path}/$_id.aac',
+        path: '${Store.instance.dir.path}/$_id.m4a',
       );
     } catch (e) {
-      await KeepAlive.recording(false);
+      await Background.recording(false);
       setState(() => _error = 'Could not start recording: $e');
       return;
     }
@@ -116,7 +116,7 @@ class _RecordScreenState extends State<RecordScreen> {
     _tick?.cancel();
     await _ampSub?.cancel();
     final path = await _rec.stop();
-    await KeepAlive.recording(false);
+    await Background.recording(false);
     _started = false;
     if (path == null) {
       if (mounted) Navigator.pop(context);
@@ -128,8 +128,8 @@ class _RecordScreenState extends State<RecordScreen> {
       title: 'Conversation ${DateFormat('d MMM, h:mm a').format(now)}',
       createdAt: now,
       durationSec: _watch.elapsed.inSeconds,
-      audioFile: '$_id.aac',
-      mime: 'audio/aac',
+      audioFile: '$_id.m4a',
+      mime: 'audio/mp4',
     );
     await Store.instance.save(r);
     if (mounted) Navigator.pop(context, _id);
@@ -140,7 +140,7 @@ class _RecordScreenState extends State<RecordScreen> {
     _tick?.cancel();
     await _ampSub?.cancel();
     await _rec.cancel();
-    await KeepAlive.recording(false);
+    await Background.recording(false);
     _started = false;
     if (mounted) Navigator.pop(context);
   }

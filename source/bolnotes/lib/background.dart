@@ -4,7 +4,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 /// Keeps the app running with the screen off: a foreground service with a
 /// notification while recording (microphone) or while a transcript is being
 /// made (data sync). Android stops background apps otherwise.
-class KeepAlive {
+class Background {
   static bool _recording = false;
   static int _processing = 0;
   static String _current = ''; // '', 'mic', 'sync'
@@ -81,7 +81,7 @@ class KeepAlive {
       }
       _current = want;
     } catch (e) {
-      debugPrint('KeepAlive: $e');
+      debugPrint('Background: $e');
     }
   }
 }

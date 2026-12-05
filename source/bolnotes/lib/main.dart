@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
-import 'keep_alive.dart';
+import 'background.dart';
 import 'screens/home.dart';
 import 'store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterForegroundTask.initCommunicationPort();
-  KeepAlive.init();
+  Background.init();
   await Settings.load();
   await Store.instance.load();
   runApp(const BolNotesApp());

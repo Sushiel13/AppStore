@@ -1,7 +1,7 @@
 name: bolnotes
 description: BolNotes - record conversations in English, Hindi and Marathi and get a full transcript and AI notes.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ">=3.7.0 <4.0.0"

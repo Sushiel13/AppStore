@@ -20,7 +20,7 @@ class Processor {
   static Future<void> run(Recording r, {bool fresh = false}) async {
     if (_running.contains(r.id)) return;
     final store = Store.instance;
-    if (Settings.apiKey.isEmpty) {
+    if (Settings.key.isEmpty) {
       r.status = Status.failed;
       r.error = 'Add your free Gemini API key in Settings, then tap Retry.';
       await store.save(r);
@@ -28,7 +28,7 @@ class Processor {
     }
     _running.add(r.id);
     await Background.processing(true);
-    final g = Gemini(Settings.apiKey);
+    final g = Gemini(Settings.key);
     try {
       r.error = '';
       if (fresh) {
@@ -68,7 +68,7 @@ class Processor {
     await Background.processing(true);
     try {
       r.error = '';
-      await _notes(Gemini(Settings.apiKey), r);
+      await _notes(Gemini(Settings.key), r);
       r.status = Status.done;
       r.progress = '';
       await Store.instance.save(r);

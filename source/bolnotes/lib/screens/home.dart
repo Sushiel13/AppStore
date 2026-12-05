@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (id == null || !mounted) return;
     final r = store.byId(id);
     if (r == null) return;
-    if (Settings.autoProcess && Settings.apiKey.isNotEmpty) Processor.run(r);
+    if (Settings.autoProcess && Settings.key.isNotEmpty) Processor.run(r);
     await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(id: id)));
   }
 
@@ -109,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
       source: 'imported',
     );
     await store.save(r);
-    if (Settings.apiKey.isNotEmpty) Processor.run(r);
+    if (Settings.key.isNotEmpty) Processor.run(r);
     if (!mounted) return;
     await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(id: id)));
   }
@@ -157,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
         children: [
-          if (Settings.apiKey.isEmpty) _keyBanner(cs),
+          if (Settings.key.isEmpty) _keyBanner(cs),
           if (store.items.isEmpty) _empty(cs),
           if (store.items.isNotEmpty && items.isEmpty)
             Padding(

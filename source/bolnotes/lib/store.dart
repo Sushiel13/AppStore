@@ -11,6 +11,12 @@ class Settings {
   static late SharedPreferences _p;
   static Future<void> load() async => _p = await SharedPreferences.getInstance();
 
+  /// Key built into the app by CI (GitHub secret GEMINI_API_KEY), so users don't need their own.
+  static const builtInKey = String.fromEnvironment('GEMINI_KEY');
+
+  /// The key to use: the user's own if they entered one, else the built-in one.
+  static String get key => apiKey.isNotEmpty ? apiKey : builtInKey;
+
   static String get apiKey => _p.getString('apiKey') ?? '';
   static set apiKey(String v) => _p.setString('apiKey', v.trim());
 

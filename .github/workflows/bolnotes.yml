@@ -73,10 +73,28 @@ jobs:
           echo "BN_KEYSTORE_PASSWORD=bolnotes-store" >> "$GITHUB_ENV"
           echo "BN_KEY_ALIAS=bolnotes" >> "$GITHUB_ENV"
 
+      - name: Check the Gemini key
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_KEY" ]; then
+            echo "::warning::GEMINI_API_KEY secret not set - users will have to enter their own key" | tee "$RUNNER_TEMP/6-key.log"
+          else
+            code=$(curl -s -o /tmp/models.json -w '%{http_code}' -H "x-goog-api-key: $GEMINI_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200")
+            echo "Gemini key check: HTTP $code" | tee "$RUNNER_TEMP/6-key.log"
+            if [ "$code" = "200" ]; then
+              grep -o '"name": "models/gemini[^"]*flash[^"]*"' /tmp/models.json | head -20 | tee -a "$RUNNER_TEMP/6-key.log"
+            else
+              grep -o '"message": "[^"]*"' /tmp/models.json | head -3 | tee -a "$RUNNER_TEMP/6-key.log"
+            fi
+          fi
+
       - name: Build APK
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -o pipefail
-          flutter build apk --release --target-platform android-arm,android-arm64 2>&1 | tee "$RUNNER_TEMP/5-build.log"
+          flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=GEMINI_KEY="$GEMINI_KEY" 2>&1 | tee "$RUNNER_TEMP/5-build.log"
           ls -l build/app/outputs/flutter-apk/
 
       - uses: actions/upload-artifact@v4

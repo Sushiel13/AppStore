@@ -168,7 +168,7 @@ class _DetailScreenState extends State<DetailScreen> {
   Widget _statusCard(Recording rec, ColorScheme cs) {
     final running = Processor.isRunning(rec.id) || rec.busy;
     final failed = rec.status == Status.failed;
-    final noKey = Settings.apiKey.isEmpty;
+    final noKey = Settings.key.isEmpty;
     final Color bg = failed ? cs.errorContainer : cs.secondaryContainer;
     final Color fg = failed ? cs.onErrorContainer : cs.onSecondaryContainer;
     String text;
@@ -446,7 +446,7 @@ class _DetailScreenState extends State<DetailScreen> {
     }
     await store.save(rec);
     if (!mounted) return;
-    if (rec.notes != null && Settings.apiKey.isNotEmpty) {
+    if (rec.notes != null && Settings.key.isNotEmpty) {
       final redo = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
@@ -474,9 +474,9 @@ class _DetailScreenState extends State<DetailScreen> {
           const PopupMenuItem(value: 'copyTranscript', child: ListTile(leading: Icon(Icons.copy), title: Text('Copy transcript'))),
         ],
         const PopupMenuItem(value: 'shareAudio', child: ListTile(leading: Icon(Icons.audio_file_outlined), title: Text('Share audio'))),
-        if (!busy && rec.segments.isNotEmpty && Settings.apiKey.isNotEmpty)
+        if (!busy && rec.segments.isNotEmpty && Settings.key.isNotEmpty)
           const PopupMenuItem(value: 'redoNotes', child: ListTile(leading: Icon(Icons.auto_awesome), title: Text('Rewrite notes'))),
-        if (!busy && Settings.apiKey.isNotEmpty)
+        if (!busy && Settings.key.isNotEmpty)
           const PopupMenuItem(value: 'redoAll', child: ListTile(leading: Icon(Icons.refresh), title: Text('Transcribe again'))),
         const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Delete'))),
       ],

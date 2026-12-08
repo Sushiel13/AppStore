@@ -451,7 +451,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               hasPic
                   ? Stack(alignment: Alignment.center, children: [
-                      Thumb(url: it.picture, source: it.source),
+                      ThumbBox(url: it.picture, source: it.source),
                       if (it.kind == Kind.watch)
                         Container(
                           decoration: const BoxDecoration(color: Colors.black45, shape: BoxShape.circle),

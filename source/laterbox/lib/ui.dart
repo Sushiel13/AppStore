@@ -82,12 +82,12 @@ class SourceBadge extends StatelessWidget {
 }
 
 /// Thumbnail, or the source badge when there is no picture (or it fails to load).
-class Thumb extends StatelessWidget {
+class ThumbBox extends StatelessWidget {
   final String? url;
   final Source source;
   final double width;
   final double height;
-  const Thumb({super.key, this.url, required this.source, this.width = 112, this.height = 63});
+  const ThumbBox({super.key, this.url, required this.source, this.width = 112, this.height = 63});
 
   @override
   Widget build(BuildContext context) {

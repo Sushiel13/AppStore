@@ -264,7 +264,7 @@ class _EditScreenState extends State<EditScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Thumb(url: picture, source: _source, width: 128, height: 72),
+                ThumbBox(url: picture, source: _source, width: 128, height: 72),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

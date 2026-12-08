@@ -1345,6 +1345,107 @@
       ],
       "reviews": [],
       "baseDownloads": 0
+    },
+    {
+      "id": "laterbox",
+      "name": "LaterBox",
+      "tagline": "Share any YouTube, Instagram or Facebook video, link or task into one list. Open it later.",
+      "category": "productivity",
+      "tags": [
+        "watch later",
+        "youtube",
+        "instagram",
+        "facebook",
+        "reels",
+        "bookmarks",
+        "read later",
+        "to do",
+        "tasks",
+        "reminders",
+        "links",
+        "share"
+      ],
+      "icon": "apps/laterbox/icon.png",
+      "color": "#0E7C66",
+      "apk": "apps/laterbox/LaterBox.apk",
+      "package": "com.appbucket.laterbox",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "updated": "2026-12-09",
+      "released": "2026-12-09",
+      "size": "31.4 MB",
+      "minAndroid": "7.0",
+      "price": "Free",
+      "ads": false,
+      "inAppPurchases": false,
+      "contentRating": "Everyone",
+      "languages": [
+        "English"
+      ],
+      "permissions": [
+        "Internet (gets the title and picture of links you save)",
+        "Notifications (only for reminders you set)",
+        "Alarms (rings reminders on time)"
+      ],
+      "website": "",
+      "privacy": "apps/laterbox/privacy.html",
+      "shareText": "LaterBox: tap Share on any YouTube video, Instagram reel, Facebook post or link and save it for later. Tasks and reminders too.",
+      "screenshots": [],
+      "about": "Found a video you want to watch later? Tap Share, pick LaterBox, tap Save, and you're back in the video in a second.\n\nLaterBox keeps everything in one list: YouTube videos and Shorts, Instagram reels and posts, Facebook videos, web pages, and plain to-dos. It picks up the real title and thumbnail by itself and sorts each entry into Watch, Read or To do.\n\nTap an entry to open it straight in YouTube, Instagram or Facebook. Add a note, set a reminder like \"Tonight 9 PM\" or \"Weekend\", and tick it off when done.\n\nNo account, no ads. Your list stays on your phone.",
+      "features": [
+        {
+          "title": "Save from any app",
+          "points": [
+            "Share → LaterBox from YouTube, Instagram, Facebook, Chrome…",
+            "Real title and thumbnail filled in",
+            "Goes back to the video after saving"
+          ]
+        },
+        {
+          "title": "One list",
+          "points": [
+            "Watch, Read and To do tabs",
+            "Add your own tasks with + Add",
+            "Search everything"
+          ]
+        },
+        {
+          "title": "Open it later",
+          "points": [
+            "Tap to open in the right app",
+            "Reminders: tonight, tomorrow, weekend or any time",
+            "Swipe to mark done or delete"
+          ]
+        }
+      ],
+      "dataSafety": [
+        {
+          "icon": "phone",
+          "title": "Saved on your phone",
+          "text": "Your list, notes and reminders are stored only on the device. No account."
+        },
+        {
+          "icon": "info",
+          "title": "What goes online",
+          "text": "Only the links you save are opened to read their title and picture. Nothing is sent to AppBucket."
+        },
+        {
+          "icon": "noads",
+          "title": "No ads, no tracking",
+          "text": "The app has no ads, no analytics and no tracking."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-09",
+          "notes": [
+            "First release: save from Share, Watch / Read / To do lists, auto titles and thumbnails, reminders, search, swipe to finish."
+          ]
+        }
+      ],
+      "reviews": [],
+      "baseDownloads": 0
     }
   ]
 }

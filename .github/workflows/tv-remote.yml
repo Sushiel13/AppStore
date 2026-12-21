@@ -47,6 +47,7 @@ jobs:
         run: |
           if [ -n "$KS" ]; then
             echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "PERMANENT_KEY=1" >> "$GITHUB_ENV"
           else
             echo "::warning::TVREMOTE_KEYSTORE_B64 secret not set - signing with a temporary key, so this APK can't update other builds"
             keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -storepass tvremote-store -keypass tvremote-store \
@@ -79,8 +80,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash -o pipefail -c 'sh source/tv-remote/tests/emulator.sh "$RUNNER_TEMP/out/WiFiTVRemote.apk" "$RUNNER_TEMP/out" 2>&1 | tee "$RUNNER_TEMP/out/3-emulator.log"'
 
+      # Only with the permanent key: a temporary one would break updates for people who have the app.
       - name: Save the APK to the store
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.PERMANENT_KEY == '1'
         working-directory: .
         run: |
           mkdir -p apps/tv-remote

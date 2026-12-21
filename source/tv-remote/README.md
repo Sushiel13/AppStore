@@ -14,6 +14,6 @@ Turns an Android phone into a full remote for Android TV and Google TV over Wi-F
 - `python3 tests/screens.py out/` – every key on the screen (needs Playwright)
 - `tests/emulator.sh` – the real APK against the pretend TV; runs in CI
 
-Built by `.github/workflows/tv-remote.yml`. The APK, screenshots and logs go to the `ci-log-tv-remote` branch. Builds on `main` also update `apps/tv-remote/WiFiTVRemote.apk`.
+Built by `.github/workflows/tv-remote.yml`. The APK, screenshots and logs go to the `ci-log-tv-remote` branch. Builds on `main` also update `apps/tv-remote/WiFiTVRemote.apk`, but only once the permanent signing key below is set.
 
 Set the `TVREMOTE_KEYSTORE_B64` secret (base64 of a .jks with store/key password `tvremote-store`, alias `tvremote`) so updates install over the old version.

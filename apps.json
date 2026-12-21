@@ -1446,6 +1446,116 @@
       ],
       "reviews": [],
       "baseDownloads": 0
+    },
+    {
+      "id": "tv-remote",
+      "name": "WiFi TV Remote",
+      "tagline": "Use your phone as a full remote for Android TV and Google TV over Wi-Fi.",
+      "category": "tools",
+      "tags": [
+        "tv remote",
+        "android tv",
+        "google tv",
+        "remote control",
+        "wifi",
+        "smart tv",
+        "voice",
+        "keyboard",
+        "touchpad"
+      ],
+      "icon": "apps/tv-remote/icon.png",
+      "color": "#FFB224",
+      "apk": "apps/tv-remote/WiFiTVRemote.apk",
+      "package": "com.appbucket.tvremote",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "updated": "2026-12-22",
+      "released": "2026-12-22",
+      "size": "0.1 MB",
+      "minAndroid": "7.0",
+      "price": "Free",
+      "ads": false,
+      "inAppPurchases": false,
+      "contentRating": "Everyone",
+      "languages": [
+        "English"
+      ],
+      "permissions": [
+        "Internet and network (finds and controls your TV on your Wi-Fi)",
+        "Microphone (only while you hold the talk button)"
+      ],
+      "website": "",
+      "privacy": "apps/tv-remote/privacy.html",
+      "shareText": "WiFi TV Remote: use your phone as a full remote for Android TV and Google TV. Arrows, volume, voice, typing and apps, all over Wi-Fi.",
+      "screenshots": [
+        {
+          "src": "apps/tv-remote/shots/1-remote.png",
+          "caption": "All the keys of a real remote"
+        },
+        {
+          "src": "apps/tv-remote/shots/2-apps.png",
+          "caption": "Open apps in one tap"
+        },
+        {
+          "src": "apps/tv-remote/shots/3-find.png",
+          "caption": "Finds your TV by itself"
+        }
+      ],
+      "about": "Lost the remote, or tired of picking letters one by one on the TV? Use your phone instead.\n\nWiFi TV Remote works with Android TV and Google TV on the same Wi-Fi as your phone. Tap your TV, type the code it shows once, and your phone is the remote. There is nothing to install on the TV.\n\nIt does not work with Samsung (Tizen), LG (webOS) or Fire TV. Some keys, such as HDMI, channel and colour keys, depend on your TV model, and some TVs can't be switched on over Wi-Fi.\n\nNo account, no ads.",
+      "features": [
+        {
+          "title": "Every key you need",
+          "points": [
+            "Arrows, OK, Back, Home, volume, mute, channel and playback",
+            "Numbers, colour keys, guide, subtitles and HDMI",
+            "Hold a key to repeat or long-press"
+          ]
+        },
+        {
+          "title": "Better than the remote",
+          "points": [
+            "Type on your phone instead of the TV",
+            "Hold to talk for voice search",
+            "Swipe touchpad, and volume from your phone's own keys"
+          ]
+        },
+        {
+          "title": "Apps and TVs",
+          "points": [
+            "Open YouTube, Netflix, JioHotstar and more in one tap",
+            "Add your own app buttons",
+            "Use it with more than one TV"
+          ]
+        }
+      ],
+      "dataSafety": [
+        {
+          "icon": "phone",
+          "title": "Saved on your phone",
+          "text": "Your paired TVs, pairing key and settings stay on the device. No account."
+        },
+        {
+          "icon": "info",
+          "title": "Goes only to your TV",
+          "text": "Keys, text and voice go straight to your TV over an encrypted Wi-Fi connection. Nothing is sent to AppBucket."
+        },
+        {
+          "icon": "noads",
+          "title": "No ads, no tracking",
+          "text": "The app has no ads, no analytics and no tracking."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-22",
+          "notes": [
+            "First release: full remote, touchpad, voice, typing, app buttons and more than one TV."
+          ]
+        }
+      ],
+      "reviews": [],
+      "baseDownloads": 0
     }
   ]
 }

@@ -36,7 +36,7 @@ find("Type the code on your TV", exact=False); time.sleep(1)
 code = re.findall(r"CODE (\w{6})", tvlog.read_text())[-1]; shot("2-code")
 keys = {t: b for t, b, k in nodes() if len(t) == 1 and "Button" in k}
 for c in code: tap(keys[c]); time.sleep(.4)
-find("Netflix", exact=False); saw("pong 41"); print("ok paired and connected"); time.sleep(3); shot("3-remote")
+find("Netflix", exact=False); saw("pong 41"); print("ok paired and connected"); tap(find("Remote")[-1]); time.sleep(3); shot("3-remote")
 n = nodes(); B = {t: b for t, b, _ in n}
 for label, k in [("OK", 23), ("Up", 19), ("Volume up", 24), ("Play or pause", 85)]:
     if label not in B: finish(False, f"no {label} key; screen: {list(B)}")

@@ -6,6 +6,10 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -55,6 +59,16 @@ public final class MainActivity extends Activity {
     private boolean speaking;
     private Voice voice;
 
+    private boolean searchedOnWifi = true;
+    private final ConnectivityManager.NetworkCallback wifiBack = new ConnectivityManager.NetworkCallback() {
+        @Override public void onAvailable(Network n) {
+            main.post(() -> {
+                if (client != null && !connected) client.retryNow();
+                if (!searchedOnWifi) tell("wifi");
+            });
+        }
+    };
+
     private final Runnable disconnect = () -> {
         drop();
         finder.stop();
@@ -72,7 +86,7 @@ public final class MainActivity extends Activity {
             @Override public void tv(String host, String name, String service, String mac) {
                 foundTv(host, name, service, mac);
             }
-            @Override public void finished() { tell("scanDone"); }
+            @Override public void finished() { tell("scanDone", "wifi", onHomeNetwork()); }
         });
 
         FrameLayout root = new FrameLayout(this);
@@ -104,6 +118,9 @@ public final class MainActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         main.removeCallbacks(disconnect);
+        ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).registerNetworkCallback(
+                new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                        .removeCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), wifiBack);
         if (pageReady) {
             if (client == null) connect();
             else client.retryNow();
@@ -112,6 +129,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
+        ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(wifiBack);
         stopVoice();
         tell("pause");
         // Stay connected for a moment, so a quick look at another app doesn't interrupt anything.
@@ -194,7 +212,12 @@ public final class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public void scan() { main.post(() -> withIdentity(() -> finder.start(me))); }
+        @JavascriptInterface public void scan() {
+            main.post(() -> withIdentity(() -> {
+                searchedOnWifi = Net.lan(MainActivity.this) != null;
+                finder.start(me);
+            }));
+        }
         @JavascriptInterface public void stopScan() { main.post(() -> { if (connected || client == null) finder.stop(); }); }
         @JavascriptInterface public void use(String host) { main.post(() -> { select(host); connect(); }); }
         @JavascriptInterface public void forget(String host) { main.post(() -> forgetTv(host)); }
@@ -207,6 +230,11 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void voice(boolean on) {
             main.post(() -> { if (on) startVoice(); else stopVoice(); });
         }
+    }
+
+    /** On Wi-Fi, or sharing its own hotspot, which a TV can join too. */
+    private boolean onHomeNetwork() {
+        return Net.lan(this) != null || !Net.localAddresses().isEmpty();
     }
 
     private String version() {

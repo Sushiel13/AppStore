@@ -501,7 +501,7 @@ function drawTvs() {
     el('div', {className: 'list'}, ...fresh.map(f => el('button', {className: 'tv', on: () => startPair(f)},
       icon('tv'), el('div', {className: 'n'}, el('b', {}, f.name || 'Android TV'), el('small', {}, f.host))))),
     S.scanning ? el('div', {className: 'wait'}, el('div', {className: 'spin'}), 'Looking for TVs on your Wi-Fi…')
-      : el('div', {className: 'list'}, !fresh.length && first ? el('p', {className: 'note'}, "No TV found. Check that the TV is on, that both are on the same Wi-Fi (not a guest network), and that this phone's VPN is off.") : null,
+      : el('div', {className: 'list'}, !fresh.length && !S.wifi ? el('p', {className: 'err'}, "This phone isn't on Wi-Fi. Turn it on and the search starts again by itself.") : !fresh.length && first ? el('p', {className: 'note'}, "No TV found. Check that the TV is on, that both are on the same Wi-Fi (not a guest network), and that this phone's VPN is off.") : null,
           el('button', {className: 'btn' + (first && !fresh.length ? '' : ' q'), on: openTvs}, 'Search again')),
     el('button', {className: 'btn q', on: drawIp}, 'Enter IP address'),
     first ? null : el('div', {}, toggle('Phone volume keys change TV volume', 'volumeKeys'), toggle('Vibrate on key press', 'buzz')));
@@ -610,7 +610,8 @@ function onTv(m) {
       if (S.sheet === 'tvs') drawTvs();
       break;
     }
-    case 'scanDone': S.scanning = false; if (S.sheet === 'tvs') drawTvs(); break;
+    case 'wifi': if (S.sheet === 'tvs') openTvs(); break;
+    case 'scanDone': S.scanning = false; S.wifi = m.wifi !== false; if (S.sheet === 'tvs') drawTvs(); break;
     case 'pair':
       if (m.s === 'ok') { S.sheet = ''; closeSheet(); toast('Connected. Your phone is now the remote'); go('remote'); break; }
       if (S.sheet !== 'pairing' && S.sheet !== 'code') break;

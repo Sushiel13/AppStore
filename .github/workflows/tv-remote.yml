@@ -1,0 +1,108 @@
+name: WiFi TV Remote APK
+
+on:
+  push:
+    branches: [main, tv-remote]
+    paths:
+      - 'source/tv-remote/**'
+      - '.github/workflows/tv-remote.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tv-remote
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: source/tv-remote
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Protocol tests
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          sh tests/run.sh 2>&1 | tee "$RUNNER_TEMP/out/1-protocol.log"
+
+      - name: Signing key
+        env:
+          KS: ${{ secrets.TVREMOTE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          else
+            echo "::warning::TVREMOTE_KEYSTORE_B64 secret not set - signing with a temporary key, so this APK can't update other builds"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -storepass tvremote-store -keypass tvremote-store \
+              -alias tvremote -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AppBucket WiFi TV Remote, O=AppBucket, C=IN"
+          fi
+          echo "TV_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "TV_KEYSTORE_PASSWORD=tvremote-store" >> "$GITHUB_ENV"
+          echo "TV_KEY_ALIAS=tvremote" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        run: |
+          set -o pipefail
+          gradle --no-daemon assembleRelease lintVitalRelease 2>&1 | tee "$RUNNER_TEMP/out/2-build.log"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/WiFiTVRemote.apk"
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Try the APK on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash -o pipefail -c 'sh source/tv-remote/tests/emulator.sh "$RUNNER_TEMP/out/WiFiTVRemote.apk" "$RUNNER_TEMP/out" 2>&1 | tee "$RUNNER_TEMP/out/3-emulator.log"'
+
+      - name: Save the APK to the store
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        run: |
+          mkdir -p apps/tv-remote
+          cp "$RUNNER_TEMP/out/WiFiTVRemote.apk" apps/tv-remote/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/tv-remote/WiFiTVRemote.apk
+          git commit -m "WiFi TV Remote APK build ${{ github.run_number }}" || exit 0
+          git pull --rebase origin main
+          git push
+
+      # The APK and logs go to the ci-log-tv-remote branch so they can be read without opening Actions.
+      - name: Save build logs
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          echo "${{ job.status }} run ${{ github.run_number }} ${{ github.sha }}" > "$RUNNER_TEMP/out/0-status.txt"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A .
+          git commit -qm "WiFi TV Remote build log ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:ci-log-tv-remote

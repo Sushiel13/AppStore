@@ -19,8 +19,10 @@ def nodes():
 def find(text, wait=60, exact=True):
     end = time.time() + wait
     while time.time() < end:
-        c = [b for t, b, k in nodes() if (t == text if exact else text in t)]
+        n = nodes(); c = [b for t, b, k in n if (t == text if exact else text in t)]
         if c: return c
+        # A slow emulator's own launcher can freeze and cover the app with a dialog.
+        if any("isn't responding" in t and PKG not in t and "TV Remote" not in t for t, _, _ in n): [tap(b) for t, b, _ in n if t == "Wait"]
         time.sleep(1)
     finish(False, f"'{text}' never appeared; screen: {[t for t, _, _ in nodes() if t]}")
 def tap(b): adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))

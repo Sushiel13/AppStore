@@ -16,4 +16,16 @@ sleep 4
 python3 -u tests/emulator.py "$1" "$2" lg
 r=$?
 pkill -f tests/fake_lg.py
-exit $r
+[ $r = 0 ] || exit $r
+
+# The file people really download must install on a clean phone and start.
+store=../../apps/tv-remote/WiFiTVRemote.apk
+pkg=com.appbucket.tvremote
+echo "store APK over this build (refused unless both use the permanent key):"
+adb install -r "$store" 2>&1 | tail -1
+adb uninstall $pkg
+adb install "$store" 2>&1 | tail -1
+adb shell am start -W -n $pkg/.MainActivity
+sleep 4
+adb shell dumpsys package $pkg | grep versionName
+adb shell pidof $pkg > /dev/null && echo "STORE APK OK" || { echo "FAIL store APK doesn't run"; exit 1; }

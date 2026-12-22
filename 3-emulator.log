@@ -1,0 +1,51 @@
+Note: app/src/main/java/com/appbucket/tvremote/core/Pairing.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Performing Streamed Install
+Success
+
+ok found the TV by searching the network
+ok TV got: pong 41
+ok paired and connected
+ok TV got: key 23/3
+ok TV got: key 19/3
+ok TV got: key 24/3
+ok TV got: key 85/3
+ok TV got: key 25/3
+ok TV got: key 84/3
+ok TV got: voice 99
+ok TV got: sound 99/8192
+ok TV got: voice-end 99
+ok TV got: link https://www.youtube.com
+ok reconnects by itself after a restart, no new code needed
+ALL PASSED on the emulator
+Performing Streamed Install
+Success
+
+ok found the LG TV by searching the network
+ok TV got: ASKING PROMPT
+ok TV got: POINTER open
+ok paired and connected
+ok TV got: name:ENTER
+ok TV got: name:VOLUMEUP
+ok TV got: name:EXIT
+ok TV got: name:VOLUMEDOWN
+ok TV got: type:move
+ok TV got: type:click
+ok TV got: launch {"id": "netflix"}
+ok text box opens when the TV asks for text
+ok reconnects by itself after a restart
+ok TV got: DO system/turnOff
+ALL PASSED LG on the emulator
+store APK over this build (refused unless both use the permanent key):
+
+Success
+Success
+Starting: Intent { cmp=com.appbucket.tvremote/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.appbucket.tvremote/.MainActivity
+TotalTime: 1024
+WaitTime: 1027
+Complete
+    versionName=1.1.0
+STORE APK OK

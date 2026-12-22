@@ -1,0 +1,28 @@
+== TLSv1.3
+TV READY
+ok 1 pairing request
+SAW client sdk_gphone64_x86_64
+ok 2 options
+ok 3 configuration
+CODE 3A010F
+ok 4 feature reply
+ok 5 active reply
+SAW pong 41
+SAW key 23/3
+SAW key 19/3
+SAW key 24/3
+SAW key 85/3
+SAW key 25/3
+SAW key 84/3
+SAW voice 99
+SAW sound 99/8192
+SAW sound 99/8192
+SAW sound 99/8192
+SAW sound 99/8192
+SAW sound 99/8192
+SAW sound 99/8192
+SAW voice-end 99
+SAW link https://www.youtube.com
+ok 6 feature reply
+ok 7 active reply
+SAW pong 41

@@ -1,0 +1,239 @@
+== TLSv1.3
+ok 1 CONNECTING
+ok 2 NEEDS_PAIRING
+ok 3 name and MAC from certificate
+ok 4 pairing request
+ok 5 options
+ok 6 configuration
+ok 7 client My Phone
+ok 8 wrong code caught: 12
+ok 9 wrong code caught: GGGGGG
+ok 10 wrong code caught: 00B567
+ok 11 paired after typing the code again
+ok 12 CONNECTING
+ok 13 cert 64
+ok 14 Acme Smart TV true
+ok 15 feature reply
+ok 16 active reply
+ok 17 CONNECTED
+ok 18 power true
+ok 19 vol 12/100 true
+ok 20 app com.netflix.ninja
+ok 21 field Search old
+ok 22 pong 41
+ok 23 key 19/3
+ok 24 key 23/1
+ok 25 key 23/2
+ok 26 text 7,6,1,9,नमस्ते hi
+ok 27 link https://www.youtube.com
+ok 28 link market://launch?id=com.sonyliv
+ok 29 key 84/3
+ok 30 speak 99
+ok 31 voice 99
+ok 32 sound 99/8192
+ok 33 voice-end 99
+ok 34 key 84/3
+ok 35 uninvited voice request ignored
+ok 36 RETRYING
+ok 37 keys refused while disconnected
+ok 38 RETRYING
+ok 39 Acme Smart TV true
+ok 40 feature reply
+ok 41 active reply
+ok 42 CONNECTED
+ok 43 power true
+ok 44 vol 12/100 true
+ok 45 app com.netflix.ninja
+ok 46 field Search old
+ok 47 pong 41
+ok 48 works again after reconnecting
+ok 49 key 3/3
+ok 50 STOPPED
+ok 51 CONNECTING
+ok 52 NEEDS_PAIRING
+ALL PASSED
+== TLSv1.2
+ok 1 CONNECTING
+ok 2 NEEDS_PAIRING
+ok 3 name and MAC from certificate
+ok 4 pairing request
+ok 5 options
+ok 6 configuration
+ok 7 client My Phone
+ok 8 wrong code caught: 12
+ok 9 wrong code caught: GGGGGG
+ok 10 wrong code caught: 00F5B6
+ok 11 paired after typing the code again
+ok 12 CONNECTING
+ok 13 cert 64
+ok 14 Acme Smart TV true
+ok 15 feature reply
+ok 16 active reply
+ok 17 CONNECTED
+ok 18 power true
+ok 19 vol 12/100 true
+ok 20 app com.netflix.ninja
+ok 21 field Search old
+ok 22 pong 41
+ok 23 key 19/3
+ok 24 key 23/1
+ok 25 key 23/2
+ok 26 text 7,6,1,9,नमस्ते hi
+ok 27 link https://www.youtube.com
+ok 28 link market://launch?id=com.sonyliv
+ok 29 key 84/3
+ok 30 speak 99
+ok 31 voice 99
+ok 32 sound 99/8192
+ok 33 voice-end 99
+ok 34 key 84/3
+ok 35 uninvited voice request ignored
+ok 36 RETRYING
+ok 37 keys refused while disconnected
+ok 38 RETRYING
+ok 39 Acme Smart TV true
+ok 40 feature reply
+ok 41 active reply
+ok 42 CONNECTED
+ok 43 power true
+ok 44 vol 12/100 true
+ok 45 app com.netflix.ninja
+ok 46 field Search old
+ok 47 pong 41
+ok 48 works again after reconnecting
+ok 49 key 3/3
+ok 50 STOPPED
+ok 51 CONNECTING
+ok 52 NEEDS_PAIRING
+ALL PASSED
+ok 1 LG READY
+== fake LG TV 
+ok 2 name without asking on the TV
+ok 3 TV showed nothing
+ok 4 ASKING PROMPT
+ok 5 owner said no
+ok 6 ASKING PIN 24681357
+ok 7 wrong PIN can be typed again
+ok 8 paired by PIN
+ok 9 CONNECTED
+ok 10 LG OLED55C1 false
+ok 11 app youtube.leanback.v4
+ok 12 vol 9/100 false
+ok 13 apps 93 JioHotstar "हिंदी" 🎬
+ok 14 mac 11:22:33:44:55:66,AA:BB:CC:DD:EE:FF
+ok 15 POINTER open
+ok 16 key 19
+ok 17 PTR type:button name:UP
+ok 18 key 20
+ok 19 PTR type:button name:DOWN
+ok 20 key 21
+ok 21 PTR type:button name:LEFT
+ok 22 key 22
+ok 23 PTR type:button name:RIGHT
+ok 24 key 23
+ok 25 PTR type:button name:ENTER
+ok 26 key 4
+ok 27 PTR type:button name:BACK
+ok 28 key 3
+ok 29 PTR type:button name:HOME
+ok 30 key 111
+ok 31 PTR type:button name:EXIT
+ok 32 key 24
+ok 33 PTR type:button name:VOLUMEUP
+ok 34 key 25
+ok 35 PTR type:button name:VOLUMEDOWN
+ok 36 key 164
+ok 37 PTR type:button name:MUTE
+ok 38 key 166
+ok 39 PTR type:button name:CHANNELUP
+ok 40 key 167
+ok 41 PTR type:button name:CHANNELDOWN
+ok 42 key 178
+ok 43 PTR type:button name:INPUT_HUB
+ok 44 key 82
+ok 45 PTR type:button name:MENU
+ok 46 key 7
+ok 47 PTR type:button name:0
+ok 48 key 16
+ok 49 PTR type:button name:9
+ok 50 key 183
+ok 51 PTR type:button name:RED
+ok 52 key 172
+ok 53 PTR type:button name:GUIDE
+ok 54 key 85
+ok 55 PTR type:button name:PAUSE
+ok 56 key 85
+ok 57 PTR type:button name:PLAY
+ok 58 PTR type:button name:ENTER
+ok 59 PTR type:move dx:12 dy:-7 down:0
+ok 60 PTR type:click
+ok 61 PTR type:scroll dx:0 dy:-3
+ok 62 key 244
+ok 63 DO tv/switchInput {"inputId": "HDMI_2"}
+ok 64 key 176
+ok 65 DO system.launcher/launch {"id": "com.palm.app.settings"}
+ok 66 DO system.launcher/launch {"id": "netflix"}
+ok 67 app netflix
+ok 68 field
+ok 69 DO com.webos.service.ime/insertText {"text": "नई \"मूवी\"", "replace": 0}
+ok 70 key 67
+ok 71 DO com.webos.service.ime/deleteCharacters {"count": 1}
+ok 72 key 66
+ok 73 DO com.webos.service.ime/sendEnterKey {}
+ok 74 unknown key is refused
+ok 75 RETRYING
+ok 76 CONNECTED
+ok 77 LG OLED55C1 false
+ok 78 app youtube.leanback.v4
+ok 79 vol 9/100 false
+ok 80 apps 93 JioHotstar "हिंदी" 🎬
+ok 81 mac 11:22:33:44:55:66,AA:BB:CC:DD:EE:FF
+ok 82 POINTER open
+ok 83 key 19
+ok 84 PTR type:button name:UP
+ok 85 key 26
+ok 86 DO system/turnOff {}
+ok 87 power false
+ok 88 power on is left to Wake-on-LAN
+ok 89 NEEDS_PAIRING
+ok 90 CONNECTING
+ok 91 NEEDS_PAIRING
+ok 92 LG READY
+== fake LG TV --new
+ok 93 REFUSED signed
+ok 94 ASKING PROMPT
+ok 95 allowed on the TV
+ok 96 CONNECTED
+ok 97 LG OLED55C1 false
+ok 98 app youtube.leanback.v4
+ok 99 vol 9/100 false
+ok 100 apps 93 JioHotstar "हिंदी" 🎬
+ok 101 mac 11:22:33:44:55:66,AA:BB:CC:DD:EE:FF
+ok 102 POINTER open
+ok 103 key 3
+ok 104 PTR type:button name:HOME
+ok 105 STOPPED
+ok 106 LG READY
+== fake LG TV --plain
+ok 107 old TV without encryption
+ok 108 CONNECTED
+ok 109 LG OLED55C1 false
+ok 110 app youtube.leanback.v4
+ok 111 vol 9/100 false
+ok 112 apps 93 JioHotstar "हिंदी" 🎬
+ok 113 mac 11:22:33:44:55:66,AA:BB:CC:DD:EE:FF
+ok 114 POINTER open
+ok 115 key 3
+ok 116 PTR type:button name:HOME
+ok 117 STOPPED
+ok 118 CONNECTING
+ok 119 RETRYING
+ok 120 never steps down from encrypted to plain
+ALL PASSED LG
+subject=CN=appbucket-tv-remote
+notBefore=Dec 21 18:34:03 2026 GMT
+notAfter=Dec 17 18:34:03 2046 GMT
+X509v3 Basic Constraints: 
+    CA:TRUE
+X509v3 Subject Alternative Name: 
+    DNS:appbucket-tv-remote

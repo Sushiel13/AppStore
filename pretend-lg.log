@@ -1,0 +1,37 @@
+LG READY
+Exception in callback _UnixReadPipeTransport._add_reader()
+handle: <Handle _UnixReadPipeTransport._add_reader()>
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/asyncio/events.py", line 94, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/unix_events.py", line 521, in _add_reader
+    self._loop._add_reader(fd, callback)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/asyncio/selector_events.py", line 283, in _add_reader
+    self._selector.register(fd, selectors.EVENT_READ,
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+                            (handle, None))
+                            ^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/selectors.py", line 345, in register
+    self._selector.register(key.fd, poller_events)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
+ASKING PROMPT 
+POINTER open
+PTR type:button name:ENTER
+PTR type:button name:VOLUMEUP
+PTR type:button name:EXIT
+PTR type:button name:VOLUMEDOWN
+PTR type:move dx:32 dy:-9 down:0
+PTR type:move dx:9 dy:-3 down:0
+PTR type:move dx:27 dy:-8 down:0
+PTR type:move dx:7 dy:-2 down:0
+PTR type:move dx:40 dy:-12 down:0
+PTR type:move dx:7 dy:-2 down:0
+PTR type:move dx:17 dy:-5 down:0
+PTR type:move dx:27 dy:-9 down:0
+PTR type:click
+DO system.launcher/launch {"id": "netflix"}
+POINTER open
+DO system/turnOff {}

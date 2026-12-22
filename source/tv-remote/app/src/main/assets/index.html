@@ -120,6 +120,8 @@ input::placeholder{color:#7d8290}
 .sw i{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .15s}
 .sw i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
 .sw[aria-checked=true] i{background:var(--amber)}.sw[aria-checked=true] i:after{left:23px}
+/* Keys that only one make of TV has. */
+#app:not(.lg) .only-lg,#app.lg .no-lg{display:none!important}
 #toast{position:fixed;left:20px;right:20px;bottom:84px;margin:0 auto;max-width:440px;background:var(--ink);color:#16181d;border-radius:14px;padding:12px 16px;z-index:20;text-align:center;font-weight:500;pointer-events:none;opacity:0;transform:translateY(8px);transition:.18s}
 #toast.show{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
@@ -174,13 +176,14 @@ input::placeholder{color:#7d8290}
           <button class="d right" data-k="22" data-r aria-label="Right"><svg><use href="#i-right"/></svg></button>
           <button id="okk" data-k="23" data-l>OK</button>
         </div>
-        <div id="pad" hidden><div id="dot"></div><span>Swipe to move<br>Tap for OK, hold for options</span></div>
+        <div id="pad" hidden><div id="dot"></div><span class="no-lg">Swipe to move<br>Tap for OK, hold for options</span><span class="only-lg">Slide to move the pointer, tap to click<br>Slide two fingers to scroll</span></div>
         <button id="swap" aria-label="Switch between arrows and touchpad"><svg><use href="#i-pad"/></svg></button>
       </div>
       <div class="row">
         <button class="k" data-k="4" data-l><div><svg><use href="#i-back"/></svg><small>Back</small></div></button>
         <button class="k" data-k="3" data-l><div><svg><use href="#i-home"/></svg><small>Home</small></div></button>
-        <button class="k" id="mic"><div><svg><use href="#i-mic"/></svg><small id="mict">Hold to talk</small></div></button>
+        <button class="k only-lg" data-k="111"><div><svg><use href="#i-x"/></svg><small>Exit</small></div></button>
+        <button class="k no-lg" id="mic"><div><svg><use href="#i-mic"/></svg><small id="mict">Hold to talk</small></div></button>
       </div>
       <div class="mid">
         <div class="rock"><button data-k="24" data-r aria-label="Volume up"><svg><use href="#i-plus"/></svg></button><span id="vol">VOL</span><button data-k="25" data-r aria-label="Volume down"><svg><use href="#i-minus"/></svg></button></div>
@@ -193,11 +196,12 @@ input::placeholder{color:#7d8290}
         <div class="rock"><button data-k="166" data-r aria-label="Channel up"><svg><use href="#i-up"/></svg></button><span>CH</span><button data-k="167" data-r aria-label="Channel down"><svg><use href="#i-chev"/></svg></button></div>
       </div>
       <div class="row media">
-        <button class="k" data-k="88" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
+        <button class="k no-lg" data-k="88" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
         <button class="k" data-k="89" data-r aria-label="Rewind"><svg><use href="#i-rew"/></svg></button>
         <button class="k" data-k="85" aria-label="Play or pause"><svg><use href="#i-play"/></svg></button>
         <button class="k" data-k="90" data-r aria-label="Fast forward"><svg><use href="#i-ff"/></svg></button>
-        <button class="k" data-k="87" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+        <button class="k only-lg" data-k="86">Stop</button>
+        <button class="k no-lg" data-k="87" aria-label="Next"><svg><use href="#i-next"/></svg></button>
       </div>
     </section>
 
@@ -249,7 +253,7 @@ input::placeholder{color:#7d8290}
 const $ = id => document.getElementById(id);
 const SHORT = 3, LONG_START = 1, LONG_END = 2;
 const S = {tvs: [], cur: '', state: 'NONE', on: true, voice: false, app: '', buzz: true, pad: false, volumeKeys: true,
-  apps: [], edit: false, found: {}, scanning: false, sheet: '', target: null, code: '', codeErr: '', page: 'remote'};
+  apps: [], edit: false, found: {}, scanning: false, sheet: '', tvApps: [], target: null, code: '', codeErr: '', page: 'remote'};
 const APPS = [
   ['YouTube', 'https://www.youtube.com', '#c4302b', 'com.google.android.youtube.tv'],
   ['Netflix', 'com.netflix.ninja', '#8c1018'],
@@ -278,6 +282,7 @@ let toastT;
 const toast = t => { $('toast').textContent = t; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 2800); };
 const live = () => S.state === 'CONNECTED';
 const tv = () => S.tvs.find(t => t.host === S.cur);
+const lg = () => (tv() || {}).kind === 'lg';
 
 function notReady() {
   if (!S.tvs.length || S.state === 'NEEDS_PAIRING') openTvs();
@@ -333,17 +338,39 @@ function wireKeys(root) {
 {
   const p = $('pad'), dot = $('dot'), STEP = 46;
   let a = null;
+  /* LG TVs have a real pointer: movements are added up and sent once per frame. */
+  const fingers = new Map(), sum = {x: 0, y: 0, s: 0};
+  let queued = false;
+  const flush = () => {
+    queued = false;
+    const x = Math.trunc(sum.x), y = Math.trunc(sum.y), s = Math.trunc(sum.s / 24);
+    if (x || y) { TV.move(x, y); sum.x -= x; sum.y -= y; }
+    if (s) { TV.scroll(s); sum.s -= s * 24; }
+  };
+  const slide = e => {
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    const dx = e.clientX - f.x, dy = e.clientY - f.y, fast = 1.4 + Math.min(Math.hypot(dx, dy) / 12, 1.8);
+    if (!a.moved && Math.hypot(e.clientX - a.x, e.clientY - a.y) < 8) return;
+    a.moved = true; f.x = e.clientX; f.y = e.clientY;
+    if (fingers.size > 1) sum.s += dy / fingers.size;
+    else { sum.x += dx * fast; sum.y += dy * fast; }
+    if (!queued) { queued = true; requestAnimationFrame(flush); }
+  };
   const place = e => { const r = p.getBoundingClientRect(); dot.style.left = e.clientX - r.left + 'px'; dot.style.top = e.clientY - r.top + 'px'; };
   p.addEventListener('pointerdown', e => {
     if (!live()) { notReady(); return; }
     p.setPointerCapture(e.pointerId);
+    if (a && lg()) { fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); a.moved = true; return; }
     a = {x: e.clientX, y: e.clientY, moved: false, long: false};
     place(e); dot.style.opacity = .55;
+    if (lg()) { fingers.set(e.pointerId, {x: e.clientX, y: e.clientY}); return; }
     a.t = setTimeout(() => { a.long = true; buzz(); TV.key(23, LONG_START); }, 550);
   });
   p.addEventListener('pointermove', e => {
     if (!a) return;
     place(e);
+    if (lg()) { slide(e); return; }
     if (a.long) return;
     const dx = e.clientX - a.x, dy = e.clientY - a.y;
     if (Math.hypot(dx, dy) > 14) { clearTimeout(a.t); a.moved = true; }
@@ -352,16 +379,23 @@ function wireKeys(root) {
     buzz();
     a.x = e.clientX; a.y = e.clientY;
   });
-  const end = ok => {
+  const end = (ok, e) => {
     if (!a) return;
+    if (fingers.size) {
+      fingers.delete(e.pointerId);
+      if (fingers.size) return;
+      if (ok && !a.moved) { buzz(); TV.click(); }
+      dot.style.opacity = 0; a = null;
+      return;
+    }
     clearTimeout(a.t);
     dot.style.opacity = 0;
     if (a.long) TV.key(23, LONG_END);
     else if (ok && !a.moved) { buzz(); TV.key(23, SHORT); }
     a = null;
   };
-  p.addEventListener('pointerup', () => end(true));
-  p.addEventListener('pointercancel', () => end(false));
+  p.addEventListener('pointerup', e => end(true, e));
+  p.addEventListener('pointercancel', e => end(false, e));
 }
 function showPad() {
   $('pad').hidden = !S.pad; $('ring').hidden = S.pad;
@@ -413,15 +447,24 @@ function go(p) {
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.p));
 
-for (const [t, k, small] of [[1, 8], [2, 9], [3, 10], [4, 11], [5, 12], [6, 13], [7, 14], [8, 15], [9, 16], ['Last CH', 229, 1], [0, 7], ['OK', 23, 1]])
-  $('nums').append(el('button', {className: 'k' + (small ? ' s' : ''), 'data-k': k}, String(t)));
-for (const [t, k] of [['Guide', 172], ['Info', 165], ['Subtitles', 175], ['Audio', 222], ['Stop', 86], ['Record', 130], ['Live TV', 170], ['HDMI 1', 243], ['HDMI 2', 244], ['HDMI 3', 245], ['HDMI 4', 246], ['Sleep', 223]])
-  $('more').append(el('button', {className: 'k', 'data-k': k}, t));
+for (const [t, k, small, who] of [[1, 8], [2, 9], [3, 10], [4, 11], [5, 12], [6, 13], [7, 14], [8, 15], [9, 16], ['Last CH', 229, 1, 'no-lg'], ['CH list', 229, 1, 'only-lg'], [0, 7], ['OK', 23, 1]])
+  $('nums').append(el('button', {className: 'k' + (small ? ' s ' : ' ') + (who || ''), 'data-k': k}, String(t)));
+for (const [t, k, who] of [['Guide', 172], ['Info', 165], ['Subtitles', 175], ['Audio', 222], ['Stop', 86, 'no-lg'], ['Record', 130], ['Live TV', 170], ['HDMI 1', 243], ['HDMI 2', 244], ['HDMI 3', 245], ['HDMI 4', 246], ['Sleep', 223, 'no-lg'], ['Recent apps', 187, 'only-lg'], ['Picture size', 255, 'only-lg']])
+  $('more').append(el('button', {className: 'k ' + (who || ''), 'data-k': k}, t));
 wireKeys(document);
 
 /* ---- Apps ---- */
 const saveApps = () => TV.save('apps', JSON.stringify(S.apps));
 function drawApps() {
+  $('edit').hidden = lg();
+  if (lg()) { // The TV sends its own list, so there is nothing to set up.
+    $('grid').replaceChildren(...S.tvApps.map(([id, title], i) => el('button', {className: 'app', style: 'background:' + (APPS.find(a => title.startsWith(a.n)) || {c: COLORS[i % COLORS.length]}).c, on: () => {
+      if (!live()) { notReady(); return; }
+      buzz(); TV.open(id); toast('Opening ' + title);
+    }}, el('span', {}, title))));
+    if (!S.tvApps.length) $('grid').replaceChildren(el('p', {className: 'note', style: 'grid-column:1/-1'}, "Your TV's apps appear here when it is on and connected."));
+    return;
+  }
   $('edit').textContent = S.edit ? 'Done' : 'Edit';
   $('grid').replaceChildren(...S.apps.map((a, i) => {
     const b = el('button', {className: 'app', style: 'background:' + a.c, on: () => {
@@ -435,11 +478,13 @@ function drawApps() {
 }
 $('edit').onclick = () => { S.edit = !S.edit; drawApps(); };
 const nice = id => {
+  const own = S.tvApps.find(x => x[0] === id);
+  if (own && lg()) return own[1];
   const a = S.apps.concat(APPS).find(x => x.p === id || x.l === id);
   if (a) return a.n;
   if (!id) return '';
-  if (/launcher|tvrecommendations/.test(id)) return 'Home screen';
-  const w = id.split('.').filter(x => !/^(com|in|org|net|tv|television|android|google|app|apps|livingroom)$/.test(x));
+  if (/launcher|webos\.app\.home|tvrecommendations/.test(id)) return 'Home screen';
+  const w = id.split('.').filter(x => !/^(com|in|org|net|tv|television|webos|android|google|app|apps|livingroom)$/.test(x));
   const s = w[w.length - 1] || id;
   return s[0].toUpperCase() + s.slice(1);
 };
@@ -464,7 +509,7 @@ function sheet(name, full, ...kids) {
   $('sheet').hidden = false;
 }
 function closeSheet() {
-  if (S.sheet === 'code' || S.sheet === 'pairing') TV.cancelPair();
+  if (['code', 'pairing', 'prompt'].includes(S.sheet)) TV.cancelPair();
   if (S.sheet === 'tvs' || S.sheet === 'ip') TV.stopScan();
   S.sheet = '';
   $('sheet').hidden = true;
@@ -489,7 +534,7 @@ function drawTvs() {
   };
   sheet('tvs', first,
     title(first ? 'Connect your TV' : 'Your TVs', !first),
-    first ? el('p', {className: 'note'}, 'Turn the TV on and connect it to the same Wi-Fi as this phone. Works with Android TV and Google TV.') : null,
+    first ? el('p', {className: 'note'}, 'Turn the TV on and connect it to the same Wi-Fi as this phone. Works with Android TV, Google TV and LG (webOS).') : null,
     again ? el('p', {className: 'err'}, (again.name || 'The TV') + ' no longer recognises this phone. Tap it to pair again.') : null,
     S.tvs.length ? el('div', {className: 'list'}, ...S.tvs.map(t => el('div', {className: 'tv' + (t.host === S.cur ? ' cur' : '')},
       el('button', {className: 'go', on: () => {
@@ -499,7 +544,7 @@ function drawTvs() {
       el('button', {className: 'del', 'aria-label': 'Forget ' + (t.name || 'TV'), on: () => askForget(t)}, icon('bin'))))) : null,
     fresh.length ? el('h2', {style: 'margin:6px 0 -4px'}, first ? 'Tap your TV' : 'Other TVs found') : null,
     el('div', {className: 'list'}, ...fresh.map(f => el('button', {className: 'tv', on: () => startPair(f)},
-      icon('tv'), el('div', {className: 'n'}, el('b', {}, f.name || 'Android TV'), el('small', {}, f.host))))),
+      icon('tv'), el('div', {className: 'n'}, el('b', {}, f.name || (f.kind === 'lg' ? 'LG TV' : 'Android TV')), el('small', {}, f.host))))),
     S.scanning ? el('div', {className: 'wait'}, el('div', {className: 'spin'}), 'Looking for TVs on your Wi-Fi…')
       : el('div', {className: 'list'}, !fresh.length && !S.wifi ? el('p', {className: 'err'}, "This phone isn't on Wi-Fi. Turn it on and the search starts again by itself.") : !fresh.length && first ? el('p', {className: 'note'}, "No TV found. Check that the TV is on, that both are on the same Wi-Fi (not a guest network), and that this phone's VPN is off.") : null,
           el('button', {className: 'btn' + (first && !fresh.length ? '' : ' q'), on: openTvs}, 'Search again')),
@@ -512,7 +557,7 @@ function drawIp() {
   const ok = () => {
     const v = i.value.trim();
     if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(v) || v.split('.').some(n => n > 255)) { err.textContent = 'Type it as four numbers with dots, like 192.168.1.20'; return; }
-    startPair({host: v, name: '', service: '', mac: ''});
+    startPair({host: v, name: '', service: '', mac: '', kind: 'auto'});
   };
   i.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
   sheet('ip', false, title("TV's IP address"), el('p', {className: 'note'}, 'On the TV, open Settings, then Network & Internet, and select your Wi-Fi to see it.'), i, err, el('button', {className: 'btn', on: ok}, 'Continue'));
@@ -524,8 +569,23 @@ function askForget(t) {
 }
 function startPair(t) {
   S.target = t; S.code = ''; S.codeErr = '';
-  sheet('pairing', false, title('Connecting to ' + (t.name || t.host)), el('div', {className: 'wait'}, el('div', {className: 'spin'}), 'A code will appear on the TV…'));
-  TV.pair(t.host, t.name || '', t.service || '', t.mac || '');
+  sheet('pairing', false, title('Connecting to ' + (t.name || t.host)), el('div', {className: 'wait'}, el('div', {className: 'spin'}), t.kind === 'lgpin' ? 'A PIN will appear on the TV…' : t.kind === 'lg' ? 'A question will appear on the TV…' : 'A code will appear on the TV…'));
+  TV.pair(t.host, t.name || '', t.service || '', t.mac || '', t.kind || '');
+}
+function drawPrompt() {
+  const t = S.target;
+  sheet('prompt', false, title('Allow this phone on your TV'), el('p', {className: 'note'}, 'The TV is asking for permission. Choose Yes or Allow with its remote. The TV may call this app "LG Remote App".'),
+    el('div', {className: 'wait'}, el('div', {className: 'spin'}), 'Waiting for your answer on the TV…'),
+    el('button', {className: 'btn q', on: () => startPair({...t, kind: 'lgpin'})}, 'No remote? Use a PIN instead'));
+}
+function drawPin(err) {
+  const box = el('div', {className: 'boxes', style: 'grid-template-columns:1fr'}, el('i', {className: 'c', style: 'letter-spacing:.2em'}, S.code));
+  const say = el('p', {className: 'err'}, err || '');
+  const send = el('button', {className: 'btn', disabled: true, on: () => { say.textContent = 'Checking…'; send.disabled = true; TV.code(S.code); }}, 'Pair');
+  const set = c => { S.code = c; box.firstChild.textContent = c; say.textContent = ''; send.disabled = c.length < 4; };
+  sheet('code', false, title('Type the PIN on your TV'), box, say,
+    el('div', {className: 'hex', style: 'grid-template-columns:repeat(3,1fr)'}, ...'1234567890'.split('').map(c => el('button', {className: 'k', on: () => { buzz(); if (S.code.length < 10) set(S.code + c); }}, c)),
+      el('button', {className: 'k', style: 'grid-column:span 2', on: () => set(S.code.slice(0, -1))}, 'Delete')), send);
 }
 function drawCode(busy) {
   const boxes = el('div', {className: 'boxes' + (S.codeErr ? ' bad' : ''), role: 'status', 'aria-label': 'Code typed: ' + (S.code || 'none')},
@@ -568,9 +628,9 @@ function draw() {
   const t = tv(), a = $('app');
   $('tvn').textContent = t ? t.name || 'TV' : 'TV Remote';
   const c = {CONNECTED: 'ok', CONNECTING: 'busy', RETRYING: 'busy', NEEDS_PAIRING: 'bad'}[S.state] || '';
-  a.className = c + (live() ? '' : ' off');
+  a.className = c + (live() ? '' : ' off') + (lg() ? ' lg' : '');
   $('st').textContent = {CONNECTED: S.on ? nice(S.app) || 'Connected' : 'TV is off. Press power to turn it on', CONNECTING: 'Connecting…',
-    RETRYING: 'TV not reachable. Retrying…', NEEDS_PAIRING: 'Pair again to use this TV'}[S.state] || 'No TV yet. Tap to add one';
+    RETRYING: 'TV is off or out of reach. Retrying…', NEEDS_PAIRING: 'Pair again to use this TV'}[S.state] || 'No TV yet. Tap to add one';
   $('now').textContent = live() && S.app ? 'On TV: ' + nice(S.app) : 'Tap to open on the TV';
 }
 function onTv(m) {
@@ -582,7 +642,8 @@ function onTv(m) {
       if (!S.tvs.length) openTvs();
       break;
     case 'tvs':
-      S.tvs = m.tvs; S.cur = m.current; draw();
+      if (S.cur !== m.current) S.tvApps = [];
+      S.tvs = m.tvs; S.cur = m.current; draw(); drawApps();
       if (S.sheet === 'tvs') drawTvs();
       else if (!S.tvs.length && !S.sheet) openTvs();
       break;
@@ -594,6 +655,7 @@ function onTv(m) {
       if (m.s === 'NEEDS_PAIRING' && !S.sheet) openTvs();
       break;
     case 'device': S.voice = m.voice; break;
+    case 'tvApps': S.tvApps = m.apps; draw(); drawApps(); break;
     case 'power': S.on = m.on; draw(); break;
     case 'app': S.app = m.id; draw(); break;
     case 'volume':
@@ -606,7 +668,7 @@ function onTv(m) {
       break;
     case 'found': {
       const old = S.found[m.host] || {};
-      S.found[m.host] = {host: m.host, name: (m.service && m.name) || old.name || m.name, service: m.service || old.service || '', mac: m.mac || old.mac || ''};
+      S.found[m.host] = {host: m.host, name: (m.service && m.name) || old.name || m.name, service: m.service || old.service || '', mac: m.mac || old.mac || '', kind: m.kind || ''};
       if (S.sheet === 'tvs') drawTvs();
       break;
     }
@@ -614,13 +676,15 @@ function onTv(m) {
     case 'scanDone': S.scanning = false; S.wifi = m.wifi !== false; if (S.sheet === 'tvs') drawTvs(); break;
     case 'pair':
       if (m.s === 'ok') { S.sheet = ''; closeSheet(); toast('Connected. Your phone is now the remote'); go('remote'); break; }
-      if (S.sheet !== 'pairing' && S.sheet !== 'code') break;
+      if (!['pairing', 'prompt', 'code'].includes(S.sheet)) break;
       if (m.s === 'code') { S.code = ''; S.codeErr = ''; drawCode(); }
+      else if (m.s === 'prompt') drawPrompt();
+      else if (m.s === 'pin' || m.s === 'wrongpin') { S.code = ''; drawPin(m.s === 'wrongpin' ? "That PIN doesn't match. Check the TV and type it again." : ''); }
       else if (m.s === 'wrong') { S.code = ''; S.codeErr = "That code doesn't match. Check the TV and type it again."; drawCode(); }
       else {
         const t = S.target;
-        sheet('failed', false, title(m.s === 'expired' ? 'The code expired' : "Couldn't reach the TV"),
-          el('p', {className: 'note'}, m.s === 'expired' ? 'The TV closed its code. Get a new one and type it soon after it appears.' : 'Check that the TV is on and on the same Wi-Fi. If it still fails, restart the TV.'),
+        sheet('failed', false, title({expired: 'The code expired', refused: "The TV didn't allow it"}[m.s] || "Couldn't reach the TV"),
+          el('p', {className: 'note'}, m.s === 'expired' ? 'The TV closed its code. Get a new one and type it soon after it appears.' : m.s === 'refused' ? 'Choose Yes or Allow when the TV asks. It stops asking after about 2 minutes.' : 'Check that the TV is on and on the same Wi-Fi. If it still fails, restart the TV.'),
           el('button', {className: 'btn', on: () => startPair(t)}, m.s === 'expired' ? 'Get a new code' : 'Try again'), el('button', {className: 'btn q', on: openTvs}, 'Choose another TV'));
       }
       break;
@@ -633,7 +697,7 @@ function onTv(m) {
 }
 /* Android's back button: true when something on the page used it. */
 function goBack() {
-  if (S.sheet && !(S.sheet === 'tvs' && !S.tvs.length)) { if (['ip', 'pairing', 'code', 'failed', 'forget'].includes(S.sheet)) { if (S.sheet !== 'ip') TV.cancelPair(); openTvs(); } else closeSheet(); return true; }
+  if (S.sheet && !(S.sheet === 'tvs' && !S.tvs.length)) { if (['ip', 'pairing', 'prompt', 'code', 'failed', 'forget'].includes(S.sheet)) { if (S.sheet !== 'ip') TV.cancelPair(); openTvs(); } else closeSheet(); return true; }
   if (S.edit) { S.edit = false; drawApps(); return true; }
   if (!S.sheet && S.page !== 'remote') { go('remote'); return true; }
   return false;

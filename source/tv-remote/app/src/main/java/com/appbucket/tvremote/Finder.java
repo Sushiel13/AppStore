@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.os.Looper;
 import com.appbucket.tvremote.core.Dialer;
 import com.appbucket.tvremote.core.Identity;
+import com.appbucket.tvremote.core.LgPairing;
 import com.appbucket.tvremote.core.Pairing;
 import com.appbucket.tvremote.core.RemoteClient;
 import java.io.IOException;
@@ -25,8 +26,11 @@ import java.util.concurrent.TimeUnit;
  */
 final class Finder {
     interface Found {
-        /** @param service the announced name, or "" when found by knocking */
-        void tv(String host, String name, String service, String mac);
+        /**
+         * @param service the announced name or an LG TV's id, or "" when not known
+         * @param kind "lg", or "" for Android TV
+         */
+        void tv(String host, String name, String service, String mac, String kind);
         void finished();
     }
 
@@ -81,14 +85,18 @@ final class Finder {
             listening = null;
         }
 
-        ExecutorService pool = Executors.newFixedThreadPool(48);
+        ExecutorService pool = Executors.newFixedThreadPool(96);
         knocking = pool;
         Dialer dialer = Net.dialer(context);
         new Thread(() -> {
             // Announcements usually arrive first and carry the TV's real name.
             try { Thread.sleep(1200); } catch (InterruptedException e) { return; }
             try {
-                for (String ip : Net.neighbours()) pool.execute(() -> knock(dialer, me, ip, mine));
+                Set<String> all = Net.neighbours();
+                for (String ip : all) pool.execute(() -> knock(dialer, me, ip, mine));
+                for (int port : new int[] {3001, 3000}) {
+                    for (String ip : all) pool.execute(() -> knockLg(dialer, me, ip, port, mine));
+                }
                 pool.shutdown();
                 pool.awaitTermination(25, TimeUnit.SECONDS);
             } catch (Exception ignored) { }
@@ -106,8 +114,16 @@ final class Finder {
         try { who = Pairing.identify(dialer, me, ip); } catch (Exception ignored) { }
         String name = who[0], mac = who[1];
         main.post(() -> {
-            if (mine == round) found.tv(ip, seen.contains(ip) ? "" : name, "", mac);
+            if (mine == round) found.tv(ip, seen.contains(ip) ? "" : name, "", mac, "");
         });
+    }
+
+    private void knockLg(Dialer dialer, Identity me, String ip, int port, int mine) {
+        try {
+            dialer.open(ip, port, 900).close();
+            String[] who = LgPairing.identify(dialer, me, ip); // Other things use these ports too.
+            main.post(() -> { if (mine == round) found.tv(ip, who[0], who[1], "", "lg"); });
+        } catch (Exception ignored) { }
     }
 
     @SuppressWarnings("deprecation")
@@ -125,7 +141,7 @@ final class Finder {
                     if (mine == round && s != null && s.getHost() instanceof Inet4Address) {
                         String ip = s.getHost().getHostAddress();
                         seen.add(ip);
-                        found.tv(ip, s.getServiceName(), s.getServiceName(), "");
+                        found.tv(ip, s.getServiceName(), s.getServiceName(), "", "");
                     }
                     resolveNext();
                 });

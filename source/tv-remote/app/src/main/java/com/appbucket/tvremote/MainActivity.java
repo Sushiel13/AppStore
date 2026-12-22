@@ -25,8 +25,13 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import com.appbucket.tvremote.core.Dialer;
 import com.appbucket.tvremote.core.Identity;
+import com.appbucket.tvremote.core.LgClient;
+import com.appbucket.tvremote.core.LgPairing;
 import com.appbucket.tvremote.core.Pairing;
 import com.appbucket.tvremote.core.RemoteClient;
+import com.appbucket.tvremote.core.TvClient;
+import java.io.IOException;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONArray;
@@ -46,7 +51,7 @@ public final class MainActivity extends Activity {
     private Finder finder;
     private volatile Identity me;
 
-    private RemoteClient client;
+    private TvClient client;
     private int clientNo;
     private JSONArray tvs = new JSONArray();
     private String currentHost = "";
@@ -55,6 +60,7 @@ public final class MainActivity extends Activity {
     private boolean connected;
 
     private Pairing pairing;
+    private LgPairing lgPairing;
     private int pairingNo;
     private boolean speaking;
     private Voice voice;
@@ -83,8 +89,8 @@ public final class MainActivity extends Activity {
         currentHost = prefs.getString("current", "");
         volumeKeys = prefs.getBoolean("volumeKeys", true);
         finder = new Finder(this, new Finder.Found() {
-            @Override public void tv(String host, String name, String service, String mac) {
-                foundTv(host, name, service, mac);
+            @Override public void tv(String host, String name, String service, String mac, String kind) {
+                foundTv(host, name, service, mac, kind);
             }
             @Override public void finished() { tell("scanDone", "wifi", onHomeNetwork()); }
         });
@@ -192,13 +198,26 @@ public final class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void key(int code, int direction) {
-            main.post(() -> { if (client != null) client.key(code, direction); });
+            main.post(() -> {
+                // An LG TV can stay connected while it is off; then Power has to wake it.
+                if (client != null && !client.key(code, direction) && connected && code == KeyEvent.KEYCODE_POWER) wakeTv();
+            });
         }
         @JavascriptInterface public void text(String s) {
             main.post(() -> { if (client != null) client.text(s); });
         }
         @JavascriptInterface public void open(String link) {
             main.post(() -> { if (client != null) client.open(link); });
+        }
+        /** The pointer of LG TVs. */
+        @JavascriptInterface public void move(int dx, int dy) {
+            main.post(() -> { if (client instanceof LgClient) ((LgClient) client).move(dx, dy); });
+        }
+        @JavascriptInterface public void click() {
+            main.post(() -> { if (client instanceof LgClient) ((LgClient) client).click(); });
+        }
+        @JavascriptInterface public void scroll(int dy) {
+            main.post(() -> { if (client instanceof LgClient) ((LgClient) client).scroll(dy); });
         }
         @JavascriptInterface public void buzz() {
             main.post(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP));
@@ -221,8 +240,8 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void stopScan() { main.post(() -> { if (connected || client == null) finder.stop(); }); }
         @JavascriptInterface public void use(String host) { main.post(() -> { select(host); connect(); }); }
         @JavascriptInterface public void forget(String host) { main.post(() -> forgetTv(host)); }
-        @JavascriptInterface public void pair(String host, String name, String service, String mac) {
-            main.post(() -> startPairing(host, name, service, mac));
+        @JavascriptInterface public void pair(String host, String name, String service, String mac, String kind) {
+            main.post(() -> startPairing(host, name, service, mac, kind));
         }
         @JavascriptInterface public void code(String code) { main.post(() -> submitCode(code)); }
         @JavascriptInterface public void cancelPair() { main.post(() -> { closePairing(); if (client == null) connect(); }); }
@@ -307,7 +326,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void foundTv(String host, String name, String service, String mac) {
+    private void foundTv(String host, String name, String service, String mac, String kind) {
         // A saved TV that got a new address from the router: follow it.
         for (int i = 0; i < tvs.length(); i++) {
             JSONObject t = tvs.optJSONObject(i);
@@ -327,7 +346,7 @@ public final class MainActivity extends Activity {
             try { t.put("service", service); } catch (JSONException ignored) { }
             saveTvs();
         }
-        tell("found", "host", host, "name", name, "service", service, "mac", mac);
+        tell("found", "host", host, "name", name, "service", service, "mac", mac, "kind", kind);
     }
 
     // ---- Connection ----------------------------------------------------------------------
@@ -347,7 +366,9 @@ public final class MainActivity extends Activity {
         int no = clientNo;
         withIdentity(() -> {
             if (no != clientNo) return;
-            client = new RemoteClient(dialer, me, currentHost, tv.optString("cert"), listener(no, tv));
+            client = tv.optString("kind").equals("lg")
+                    ? new LgClient(dialer, me, currentHost, tv.optString("key"), tv.optString("cert"), listener(no, tv))
+                    : new RemoteClient(dialer, me, currentHost, tv.optString("cert"), listener(no, tv));
             client.start();
         });
     }
@@ -393,10 +414,26 @@ public final class MainActivity extends Activity {
             @Override public void onTextField(String label, String value) {
                 on(() -> tell("field", "label", label, "value", value));
             }
+            @Override public void onApps(Map<String, String> apps) {
+                JSONArray list = new JSONArray();
+                for (Map.Entry<String, String> a : apps.entrySet()) {
+                    list.put(new JSONArray().put(a.getKey()).put(a.getValue()));
+                }
+                on(() -> tell("tvApps", "apps", list));
+            }
+            @Override public void onMac(String mac) {
+                on(() -> {
+                    if (mac.isEmpty() || mac.equals(tv.optString("mac"))) return;
+                    try { tv.put("mac", mac); } catch (JSONException ignored) { }
+                    saveTvs();
+                });
+            }
             @Override public void onVoiceReady(int session) {
                 on(() -> {
-                    if (!speaking || client == null) {
-                        if (client != null) client.endVoice(session);
+                    if (!(MainActivity.this.client instanceof RemoteClient)) return;
+                    RemoteClient client = (RemoteClient) MainActivity.this.client;
+                    if (!speaking) {
+                        client.endVoice(session);
                         return;
                     }
                     tell("voice", "s", "listening");
@@ -410,7 +447,7 @@ public final class MainActivity extends Activity {
         JSONObject tv = saved(currentHost);
         String mac = tv == null ? "" : tv.optString("mac");
         tell("waking", "known", !mac.isEmpty());
-        work.execute(() -> { if (!mac.isEmpty()) Net.wake(mac); });
+        work.execute(() -> { for (String m : mac.split(",")) Net.wake(m); });
         if (client != null) client.retryNow();
         else connect();
     }
@@ -419,15 +456,31 @@ public final class MainActivity extends Activity {
 
     private JSONObject pairingTv;
 
-    private void startPairing(String host, String name, String service, String mac) {
+    /** @param kind "", "lg", "lgpin" for pairing by PIN, or "auto" to find out */
+    private void startPairing(String host, String name, String service, String mac, String kind) {
         closePairing();
         drop();
         finder.stop();
         int no = pairingNo;
         try {
             pairingTv = new JSONObject().put("host", host).put("name", name).put("service", service).put("mac", mac)
-                    .put("cert", "");
+                    .put("cert", "").put("kind", kind.startsWith("lg") ? "lg" : "");
         } catch (JSONException ignored) { }
+        if (kind.startsWith("lg")) {
+            withIdentity(() -> new Thread(() -> pairLg(no, host, kind.equals("lgpin")), "lg-pairing").start());
+            return;
+        }
+        if (kind.equals("auto")) {
+            withIdentity(() -> work.execute(() -> {
+                String k = "";
+                try { Pairing.identify(dialer, me, host); } catch (Exception notAndroid) {
+                    try { LgPairing.identify(dialer, me, host); k = "lg"; } catch (Exception neither) { }
+                }
+                String found = k;
+                main.post(() -> { if (no == pairingNo) startPairing(host, name, service, mac, found); });
+            }));
+            return;
+        }
         withIdentity(() -> work.execute(() -> {
             try {
                 String[] who = Pairing.identify(dialer, me, host);
@@ -447,7 +500,55 @@ public final class MainActivity extends Activity {
         }));
     }
 
+    /** Runs on its own thread, because it waits for the owner to answer on the TV. */
+    private void pairLg(int no, String host, boolean pin) {
+        String result;
+        try (LgPairing p = new LgPairing(dialer, me, host, pin)) {
+            main.post(() -> {
+                if (no != pairingNo) { new Thread(p::close).start(); return; }
+                lgPairing = p;
+                tell("pair", "s", pin ? "pin" : "prompt");
+            });
+            while (!p.await()) main.post(() -> { if (no == pairingNo) tell("pair", "s", "wrongpin"); });
+            main.post(() -> {
+                if (no != pairingNo) return;
+                lgPairing = null;
+                try {
+                    pairingTv.put("name", p.name).put("service", p.id).put("key", p.key).put("cert", p.certificate);
+                } catch (JSONException ignored) { }
+                savePaired();
+            });
+            return;
+        } catch (LgPairing.Refused e) {
+            result = "refused";
+        } catch (Exception e) {
+            result = "unreachable";
+        }
+        String r = result;
+        main.post(() -> { if (no == pairingNo) { lgPairing = null; tell("pair", "s", r); } });
+    }
+
+    private void savePaired() {
+        pairingNo++;
+        String host = pairingTv.optString("host");
+        JSONArray next = new JSONArray();
+        for (int i = 0; i < tvs.length(); i++) {
+            if (!tvs.optJSONObject(i).optString("host").equals(host)) next.put(tvs.optJSONObject(i));
+        }
+        tvs = next.put(pairingTv);
+        select(host);
+        connect();
+        tell("pair", "s", "ok");
+    }
+
     private void submitCode(String code) {
+        LgPairing lg = lgPairing;
+        if (lg != null) {
+            work.execute(() -> {
+                try { lg.submit(code); } catch (IOException e) { lg.close(); } // The waiting thread reports it.
+            });
+            return;
+        }
         Pairing p = pairing;
         int no = pairingNo;
         if (p == null) { tell("pair", "s", "expired"); return; }
@@ -465,17 +566,8 @@ public final class MainActivity extends Activity {
             main.post(() -> {
                 if (no != pairingNo) return;
                 if (!"wrong".equals(r)) closePairing();
-                if ("ok".equals(r)) {
-                    String host = pairingTv.optString("host");
-                    JSONArray next = new JSONArray();
-                    for (int i = 0; i < tvs.length(); i++) {
-                        if (!tvs.optJSONObject(i).optString("host").equals(host)) next.put(tvs.optJSONObject(i));
-                    }
-                    tvs = next.put(pairingTv);
-                    select(host);
-                    connect();
-                }
-                tell("pair", "s", r);
+                if ("ok".equals(r)) savePaired();
+                else tell("pair", "s", r);
             });
         });
     }
@@ -484,6 +576,9 @@ public final class MainActivity extends Activity {
         pairingNo++;
         if (pairing != null) closeLater(pairing);
         pairing = null;
+        LgPairing lg = lgPairing;
+        if (lg != null) new Thread(lg::close).start();
+        lgPairing = null;
     }
 
     private void closeLater(Pairing p) {
@@ -498,7 +593,7 @@ public final class MainActivity extends Activity {
             tell("voice", "s", "asking");
             return;
         }
-        speaking = client != null && client.startVoice();
+        speaking = client instanceof RemoteClient && ((RemoteClient) client).startVoice();
         if (!speaking) tell("voice", "s", "unsupported");
     }
 

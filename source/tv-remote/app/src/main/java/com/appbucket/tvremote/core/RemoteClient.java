@@ -9,7 +9,7 @@ import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLSocket;
 
 /** Keeps one TV connected and sends it key presses, text, app links and voice. */
-public final class RemoteClient {
+public final class RemoteClient implements TvClient {
     public static final int PORT = 6466;
     public static final int SHORT = 3, START_LONG = 1, END_LONG = 2;
     public static final int KEY_SEARCH = 84;
@@ -31,6 +31,10 @@ public final class RemoteClient {
         void onVolume(int level, int max, boolean muted);
         void onTextField(String label, String value);
         void onVoiceReady(int session);
+        /** The TV's own apps, id to title. Only LG TVs tell. */
+        default void onApps(java.util.Map<String, String> apps) { }
+        /** For waking the TV later; two addresses are separated by a comma. */
+        default void onMac(String mac) { }
     }
 
     private final Dialer dialer;
@@ -57,12 +61,12 @@ public final class RemoteClient {
         this.listener = listener;
     }
 
-    public void start() {
+    @Override public void start() {
         new Thread(this::loop, "tv-reader").start();
     }
 
     /** Stops for good. Make a new client to connect again. */
-    public void stop() {
+    @Override public void stop() {
         running = false;
         ready = false;
         synchronized (lock) { lock.notifyAll(); }
@@ -72,7 +76,7 @@ public final class RemoteClient {
     }
 
     /** Skips the wait before the next try. */
-    public void retryNow() {
+    @Override public void retryNow() {
         synchronized (lock) { lock.notifyAll(); }
     }
 
@@ -224,14 +228,14 @@ public final class RemoteClient {
         } catch (RejectedExecutionException ignored) { }
     }
 
-    public boolean key(int code, int direction) {
+    @Override public boolean key(int code, int direction) {
         if (!ready) return false;
         send(new Pb().msg(KEY, new Pb().num(1, code).num(2, direction)));
         return true;
     }
 
     /** Types text into the field that is open on the TV. */
-    public boolean text(String text) {
+    @Override public boolean text(String text) {
         if (!ready || text.isEmpty()) return false;
         Pb field = new Pb().num(1, text.length()).num(2, text.length()).str(3, text);
         send(new Pb().msg(IME_BATCH, new Pb().num(1, imeCounter).num(2, fieldCounter)
@@ -240,7 +244,7 @@ public final class RemoteClient {
     }
 
     /** Opens an app by link ("https://www.youtube.com") or by package name ("com.netflix.ninja"). */
-    public boolean open(String linkOrPackage) {
+    @Override public boolean open(String linkOrPackage) {
         if (!ready) return false;
         String link = linkOrPackage.contains(":") ? linkOrPackage : "market://launch?id=" + linkOrPackage;
         send(new Pb().msg(APP_LINK, new Pb().str(1, link)));

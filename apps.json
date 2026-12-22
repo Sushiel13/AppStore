@@ -1450,7 +1450,7 @@
     {
       "id": "tv-remote",
       "name": "WiFi TV Remote",
-      "tagline": "Use your phone as a full remote for Android TV and Google TV over Wi-Fi.",
+      "tagline": "Use your phone as a full remote for Android TV, Google TV and LG TVs over Wi-Fi.",
       "category": "tools",
       "tags": [
         "tv remote",
@@ -1461,14 +1461,16 @@
         "smart tv",
         "voice",
         "keyboard",
-        "touchpad"
+        "touchpad",
+        "lg tv",
+        "webos"
       ],
       "icon": "apps/tv-remote/icon.png",
       "color": "#FFB224",
       "apk": "apps/tv-remote/WiFiTVRemote.apk",
       "package": "com.appbucket.tvremote",
-      "version": "1.0.0",
-      "versionCode": 1,
+      "version": "1.1.0",
+      "versionCode": 2,
       "updated": "2026-12-22",
       "released": "2026-12-22",
       "size": "0.1 MB",
@@ -1486,11 +1488,15 @@
       ],
       "website": "",
       "privacy": "apps/tv-remote/privacy.html",
-      "shareText": "WiFi TV Remote: use your phone as a full remote for Android TV and Google TV. Arrows, volume, voice, typing and apps, all over Wi-Fi.",
+      "shareText": "WiFi TV Remote: use your phone as a full remote for Android TV, Google TV and LG TVs. Arrows, volume, typing and apps, all over Wi-Fi.",
       "screenshots": [
         {
           "src": "apps/tv-remote/shots/1-remote.png",
           "caption": "All the keys of a real remote"
+        },
+        {
+          "src": "apps/tv-remote/shots/4-lg.png",
+          "caption": "Works with LG TVs too"
         },
         {
           "src": "apps/tv-remote/shots/2-apps.png",
@@ -1501,7 +1507,7 @@
           "caption": "Finds your TV by itself"
         }
       ],
-      "about": "Lost the remote, or tired of picking letters one by one on the TV? Use your phone instead.\n\nWiFi TV Remote works with Android TV and Google TV on the same Wi-Fi as your phone. Tap your TV, type the code it shows once, and your phone is the remote. There is nothing to install on the TV.\n\nIt does not work with Samsung (Tizen), LG (webOS) or Fire TV. Some keys, such as HDMI, channel and colour keys, depend on your TV model, and some TVs can't be switched on over Wi-Fi.\n\nNo account, no ads.",
+      "about": "Lost the remote, or tired of picking letters one by one on the TV? Use your phone instead.\n\nWiFi TV Remote works with Android TV, Google TV and LG webOS TVs on the same Wi-Fi as your phone. Tap your TV, confirm once with the code or question it shows, and your phone is the remote. There is nothing to install on the TV.\n\nIt does not work with Samsung (Tizen) or Fire TV, or with LG TVs from before 2014. Some keys, such as HDMI, channel and colour keys, depend on your TV model, and some TVs can't be switched on over Wi-Fi. Voice works on Android TV and Google TV only.\n\nThis is an independent app, not made or endorsed by LG or Google.\n\nNo account, no ads.",
       "features": [
         {
           "title": "Every key you need",
@@ -1515,7 +1521,7 @@
           "title": "Better than the remote",
           "points": [
             "Type on your phone instead of the TV",
-            "Hold to talk for voice search",
+            "Hold to talk for voice search (Android TV and Google TV)",
             "Swipe touchpad, and volume from your phone's own keys"
           ]
         },
@@ -1525,6 +1531,14 @@
             "Open YouTube, Netflix, JioHotstar and more in one tap",
             "Add your own app buttons",
             "Use it with more than one TV"
+          ]
+        },
+        {
+          "title": "On LG TVs",
+          "points": [
+            "Move the TV's own pointer from your phone",
+            "See the apps installed on your TV and open them in one tap",
+            "Pair with a PIN if you don't have the remote"
           ]
         }
       ],
@@ -1537,7 +1551,7 @@
         {
           "icon": "info",
           "title": "Goes only to your TV",
-          "text": "Keys, text and voice go straight to your TV over an encrypted Wi-Fi connection. Nothing is sent to AppBucket."
+          "text": "Keys, text and voice go straight to your TV over your own Wi-Fi. Nothing is sent to AppBucket."
         },
         {
           "icon": "noads",
@@ -1546,6 +1560,14 @@
         }
       ],
       "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-22",
+          "notes": [
+            "New: works with LG webOS TVs, with pointer, the TV's own app list and PIN pairing.",
+            "If you have 1.0.0, uninstall it first and pair your TV again. This is needed only once."
+          ]
+        },
         {
           "version": "1.0.0",
           "date": "2026-12-22",

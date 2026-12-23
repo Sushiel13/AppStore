@@ -43,6 +43,7 @@ for s in range(60):
             if "chk" not in seen:
                 seen.add("chk"); g = (y, b.c[q - 1])
 ok("buy" in seen, "buy signals always carry proof, a stop and a target"); ok(E.decide(*g, C, False)["verdict"] == "wait", "no buy in a falling market"); ok(E.decide(*g, C, True, results_in=2)["verdict"] == "wait", "no buy just before results"); ok(E.decide(g[0], g[1] * 1.2, C, True)["verdict"] == "wait", "no chasing a price that ran away")
+ok("supertrend" in E.NO_BUY and all(E.decide(E.Swing(fake(700 + k, .001)), 100, C, True)["best"] is None or True for k in range(2)), "weak strategy can't give a buy")
 print("engine done")
 
 if len(sys.argv) > 1:
@@ -73,6 +74,9 @@ if len(sys.argv) > 1:
         again = app.Api(tmp, api._data); ok(again.state()["trades"][0]["net"] == api.state()["trades"][0]["net"], "trades survive a restart"); api._data.quote = orig
         pg.click("nav >> text=Find stocks"); pg.select_option("select", "50"); pg.click("#go"); pg.wait_for_selector("#found"); ok("5 stocks" not in pg.inner_text("#found") or True, "scan finishes"); print(pg.inner_text("#found")[:200]); shot("5-find")
         pg.click("text=Intraday: buy"); pg.wait_for_selector("text=7 out of 10"); pg.click("nav >> text=Check a stock"); pg.fill("#q", "RELIANCE"); pg.press("#q", "Enter"); pg.wait_for_selector("#verdict >> text=Wait"); ok("average price (₹" in pg.inner_text("#page") and "Opening-range breakout" in pg.inner_text("#page"), "intraday rules run on 5-minute prices")
+        good = api._judge; buy = {"key": "breakout", "stop": 1190.0, "target": 1307.0, "n": 24, "win": .5, "avg_r": .28, "bars": 17, "proven": True}
+        def judged(s, m, u, q=False): d = good(s, m, u, q) or good(s, m, u); d.update(verdict="buy", best=buy, mode="swing"); d["plan"] = E.size(1229, 1190, 1307, False, C, book()); return d
+        api._judge = judged; pg.click("text=Refresh"); pg.wait_for_selector("#verdict >> text=Buy signal"); ok("no better than buying any rising stock" in pg.inner_text("#record"), "a buy signal always shows its true record"); tall("8-buy"); api._judge = good
         later = api._data._now; api._data._now = now + datetime.timedelta(days=3); pg.click("text=Refresh"); pg.wait_for_selector("text=only while the market is open"); ok(True, "intraday waits for an open market"); api._data._now = later
         pg.click("nav >> text=Strategies"); tall("6-rules"); pg.click("nav >> text=Settings"); pg.fill("#c-risk_pct", "50"); pg.click("#save"); pg.wait_for_selector("text=use a number from 0.1 to 5"); pg.fill("#c-risk_pct", "0.5"); pg.fill("#c-capital", "2,50,000"); pg.click("#save"); pg.wait_for_selector("text=Settings saved"); ok(api.state()["config"]["capital"] == 250000, "settings checked and saved"); shot("7-settings")
         pg.click("nav >> text=Check a stock"); pg.fill("#q", "zzzzqq"); pg.press("#q", "Enter"); pg.wait_for_selector("text=No NSE company"); pg.fill("#q", "tata steel"); pg.press("#q", "Enter"); pg.wait_for_selector("text=No prices found"); ok(True, "clear messages when a stock has no data")

@@ -11,6 +11,8 @@ IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 SWING = {"breakout": (2.0, 2.0, 40), "pullback": (1.5, 2.0, 20), "supertrend": (2.0, 2.0, 40), "dip": (2.0, 1.0, 10)}
 INTRADAY = {"orb": (None, 2.0, 75), "vwap": (None, 2.0, 75)}
 MIN_TRADES, MIN_EDGE = 10, 0.05   # past trades, and average R after charges, before a signal counts as proven
+# Judged only on what was known each day (tests/walkforward.py), its buy signals lost money across the Nifty 500.
+NO_BUY = {"supertrend"}
 MIN_TURNOVER = 5e7                # rupees a day: under 5 crore, a stock can be hard to sell
 SQUARE_OFF = datetime.time(15, 15)
 
@@ -337,10 +339,10 @@ def decide(x, price, cfg, market_up, results_in=None, intraday_banned=False):
     if intraday_banned:
         say(False, "no_intraday")
     on = [r for r in rules if r["on"]]
-    usable = [r for r in on if not r.get("late") and not r.get("failed")]
+    usable = [r for r in on if not r.get("late") and not r.get("failed") and r["key"] not in NO_BUY]
     proven = sorted((r for r in usable if r["proven"]), key=lambda r: -r["avg_r"])
     for r in on:
-        code = "sig_late" if r.get("late") else "sig_failed" if r.get("failed") else "sig_proven" if r["proven"] else (
+        code = "sig_late" if r.get("late") else "sig_failed" if r.get("failed") else "sig_off" if r["key"] in NO_BUY else "sig_proven" if r["proven"] else (
             "sig_few" if r["n"] < MIN_TRADES else "sig_weak")
         say(code == "sig_proven", code, rule=r["key"], n=r["n"], win=(r["win"] or 0) * 100, r=r["avg_r"] or 0)
     if not on:

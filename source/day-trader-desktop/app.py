@@ -3,6 +3,7 @@
 Each button runs one of the original tools (vendor/) in its own process and shows its JSON.
 Nothing here talks to a broker: the app ends at a ticket that you place yourself.
 """
+import functools
 import json
 import os
 import re
@@ -94,6 +95,19 @@ def data_root():
     return base
 
 
+def answers(method):
+    """Turns a Problem into an answer, so that no button can fail silently."""
+    @functools.wraps(method)
+    def safe(self, *a):
+        try:
+            return dict({"ok": True}, **(method(self, *a) or {}))
+        except Problem as e:
+            return {"ok": False, "error": str(e)}
+        except OSError as e:
+            return {"ok": False, "error": "Windows could not read or save a file: %s" % e}
+    return safe
+
+
 class Api:
     """Everything the page can call. Every method returns {"ok": true, ...} or {"ok": false, "error": "..."}."""
 
@@ -103,22 +117,6 @@ class Api:
         self._jobs = {}
         self._lock = threading.Lock()
         self._window = None
-
-    def __getattribute__(self, name):
-        """Turns a Problem into an answer, so that no button can fail silently."""
-        f = object.__getattribute__(self, name)
-        if name.startswith("_") or not callable(f):
-            return f
-
-        def safe(*a):
-            try:
-                r = f(*a)
-                return dict({"ok": True}, **(r or {}))
-            except Problem as e:
-                return {"ok": False, "error": str(e)}
-            except OSError as e:
-                return {"ok": False, "error": "Windows could not read or save a file: %s" % e}
-        return safe
 
     # ------------------------------------------------------------ files and tools
 
@@ -495,6 +493,11 @@ class Api:
             os.startfile(os.path.join(self._home(), "trader"))
 
 
+for _name, _f in list(vars(Api).items()):  # every method the page can see
+    if not _name.startswith("_"):
+        setattr(Api, _name, answers(_f))
+
+
 def selftest(window, api, path):
     """CI: walks the demo in the real window and writes down what it shows."""
     result = {"ok": False}
@@ -516,6 +519,7 @@ def selftest(window, api, path):
         time.sleep(8)  # Time for CI to take a picture.
     except Exception as e:
         result["error"] = repr(e)
+        result["page"] = window.evaluate_js("JSON.stringify([!!window.pywebview, Object.keys((window.pywebview||{}).api||{}), window.isReady, document.body.innerText.slice(0,500)])")
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(result, fh, indent=1)
     window.destroy()

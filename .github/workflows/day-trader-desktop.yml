@@ -25,6 +25,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -44,10 +46,31 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
           & $iscc installer.iss | Tee-Object out/2-installer.log
           if ($LASTEXITCODE) { exit 1 }
+      - name: Put the old versions on first, as an existing user has them
+        shell: pwsh
+        run: |
+          Set-TimeZone "India Standard Time"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $exe = "$env:LOCALAPPDATA\Programs\DayTraderDesk\DayTraderDesk.exe"
+          foreach ($v in @(@("1.0.0","24da6d8"), @("2.0.0","3787974"))) {
+            git worktree add "$env:RUNNER_TEMP\old$($v[0])" $v[1] 2>&1 | Out-Null
+            Push-Location "$env:RUNNER_TEMP\old$($v[0])\source\day-trader-desktop"
+            pyinstaller --noconfirm desk.spec 2>&1 | Out-Null
+            & $iscc installer.iss | Out-Null
+            Start-Process "out\DayTraderDesk-Setup-$($v[0]).exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/TASKS=desktopicon" -Wait
+            Pop-Location
+            $p = Start-Process $exe -PassThru
+            Start-Sleep 25
+            python -c "from PIL import ImageGrab; ImageGrab.grab().save('out/old-$($v[0]).png')"
+            $p.CloseMainWindow() | Out-Null
+            if (-not $p.WaitForExit(10000)) { $p.Kill() }
+            Start-Sleep 3
+          }
+          exit 0
       - name: Install it and walk the demo in the real window
         shell: pwsh
         run: |
-          $s = Start-Process "out\DayTraderDesk-Setup-2.0.0.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/TASKS=desktopicon" -PassThru -Wait
+          $s = Start-Process "out\DayTraderDesk-Setup-2.0.1.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/TASKS=desktopicon" -PassThru -Wait
           "installer exit $($s.ExitCode)"
           $exe = "$env:LOCALAPPDATA\Programs\DayTraderDesk\DayTraderDesk.exe"
           $report = "$PWD\out\3-selftest.json"

@@ -1,7 +1,7 @@
 [Setup]
 AppId={{6C1B6E0B-8B1F-4B53-9C0B-DA17ADE5DE5C}
 AppName=Day Trader Desk
-AppVersion=2.0.0
+AppVersion=2.0.1
 AppPublisher=AppBucket
 DefaultDirName={localappdata}\Programs\DayTraderDesk
 DisableProgramGroupPage=yes
@@ -11,7 +11,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=out
-OutputBaseFilename=DayTraderDesk-Setup-2.0.0
+OutputBaseFilename=DayTraderDesk-Setup-2.0.1
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\DayTraderDesk.exe
 Compression=lzma2/max
@@ -27,6 +27,7 @@ Source: "dist\DayTraderDesk\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreve
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{localappdata}\DayTraderDesk\webview"
 
 [Icons]
 Name: "{autoprograms}\Day Trader Desk"; Filename: "{app}\DayTraderDesk.exe"

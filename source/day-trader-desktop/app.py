@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import engine
 from market import Data, Offline
 
-VERSION, NAME = "2.0.0", "Day Trader Desk"
+VERSION, NAME = "2.0.1", "Day Trader Desk"
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 DEFAULTS = {"lang": "", "mode": "swing", "capital": 100000, "risk_pct": 1, "max_open_risk_pct": 5, "max_position_pct": 25,
             "max_trades": 5, "max_month_loss_pct": 6, "min_reward_risk": 1, "brokerage_delivery_pct": 0,
@@ -412,13 +412,15 @@ def selftest(window, api, path):
 def main():
     import webview
     api = Api()
-    window = webview.create_window(NAME, os.path.join(HERE, "ui", "index.html"), js_api=api, width=1280, height=880,
+    window = webview.create_window("%s %s" % (NAME, VERSION), os.path.join(HERE, "ui", "index.html"), js_api=api, width=1280, height=880,
                                    min_size=(940, 640), background_color="#f3f5f7")
     api._window = window
     args = (window, api, sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == "--selftest" else None
     try:
+        # Private: a fresh port and no kept cache. Otherwise every version shares one address, and after an
+        # update the window can go on showing the old version's saved page.
         webview.start(selftest if args else None, args, gui="edgechromium" if sys.platform == "win32" else None,
-                      private_mode=False, storage_path=os.path.join(data_root(), "webview"))
+                      private_mode=True)
     except Exception as e:
         if sys.platform != "win32" or args:
             raise

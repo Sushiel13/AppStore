@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' file: 'unsafe-inline' 'unsafe-eval'; img-src data:">
 <title>Day Trader Desk</title>
 <style>
 :root{--bg:#f3f5f7;--card:#fff;--ink:#17202b;--dim:#566373;--line:#d7dde4;--side:#16283a;--side-ink:#dbe5ee;--side-dim:#93a7b9;--blue:#0a62a5;--blue-ink:#fff;--soft:#e6eff7;--up:#0b7a4b;--up-bg:#e2f3ea;--down:#b3261e;--down-bg:#fbe9e7;--warn:#7a5200;--warn-bg:#fdf1d8}
 @media(prefers-color-scheme:dark){:root{--bg:#12181f;--card:#1b232c;--ink:#e8edf2;--dim:#a3b0bd;--line:#33404d;--side:#0c1218;--blue:#6db3ec;--blue-ink:#06213a;--soft:#223344;--up:#5fd39b;--up-bg:#163526;--down:#ff9a91;--down-bg:#40211f;--warn:#f0c469;--warn-bg:#3a2f18}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{display:grid;grid-template-columns:212px 1fr;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{display:grid;grid-template-columns:224px 1fr;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI Variable Text","Segoe UI","Nirmala UI","Noto Sans Devanagari",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -37,15 +37,6 @@ input.s{width:130px}input.w{width:340px}
 .b.p:hover{filter:brightness(1.1)}
 .b:disabled{opacity:.5;cursor:default}
 .b.t{border-color:transparent;color:var(--blue);background:none;padding:7px 8px}
-/* the checklist: one trade, five gates, in order */
-.gate{display:grid;grid-template-columns:44px 1fr;position:relative}
-.gate:not(:last-child):before{content:"";position:absolute;left:15px;top:34px;bottom:-4px;width:2px;background:var(--line)}
-.gate .no{width:32px;height:32px;border-radius:50%;border:2px solid #8795a3;display:grid;place-items:center;font-weight:650;background:var(--bg);z-index:1;margin-top:12px}
-.gate.done .no{background:var(--up);border-color:var(--up);color:var(--card)}
-.gate.bad .no{background:var(--down);border-color:var(--down);color:var(--card)}
-.gate.lock .card{opacity:.6}
-.gate .head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:12px}
-.gate .head span{color:var(--dim);font-size:14px}
 .say{border-radius:8px;padding:11px 14px;margin-top:14px;background:var(--soft)}
 .say.up{background:var(--up-bg)}.say.down{background:var(--down-bg)}.say.warn{background:var(--warn-bg)}
 .say strong{display:block}
@@ -75,20 +66,46 @@ footer{color:var(--dim);font-size:13px;margin-top:26px;border-top:1px solid var(
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px 24px}
 .grid input{width:100%}
 svg text{font-size:12px;fill:var(--dim)}
+
+:lang(hi),:lang(mr){line-height:1.6}
+.verdict{border-radius:12px;padding:20px 24px;margin-bottom:14px;color:#fff;background:#4d5b69}
+.verdict.buy{background:#0b7a4b}.verdict.avoid{background:#a3271f}
+.verdict b{display:block;font-size:30px;line-height:1.25;font-weight:700}
+.verdict span{display:block;margin-top:4px;font-size:16px;max-width:70ch}
+.verdict small{display:block;margin-top:8px;opacity:.9;font-size:13px}
+.pill{display:inline-block;border-radius:6px;padding:2px 10px;font-weight:650;color:#fff;background:#4d5b69;font-size:14px;white-space:nowrap}
+.pill.buy{background:#0b7a4b}.pill.avoid{background:#a3271f}
+ul.why{list-style:none;margin:10px 0 0;padding:0}
+ul.why li{padding:7px 0 7px 30px;position:relative;border-top:1px solid var(--line)}
+ul.why li:first-child{border-top:0}
+ul.why li:before{content:"•";position:absolute;left:8px;font-weight:700;color:var(--dim)}
+ul.why li.g:before{content:"✓";color:var(--up)}ul.why li.x:before{content:"✕";color:var(--down)}
+.head2{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:14px}
+.px{font-size:30px;font-weight:650;line-height:1.2;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.two>div{border-radius:9px;padding:14px 18px;background:var(--up-bg)}.two>div:last-child{background:var(--down-bg)}
+.two b{display:block;font-size:26px;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px 24px;margin-top:12px}
+.facts div{font-size:13px;color:var(--dim)}.facts b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:none;border-radius:7px;padding:4px 12px;cursor:pointer;min-height:34px}.seg button[aria-pressed=true]{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+.find{position:relative;flex:1;max-width:560px}.find input{width:100%}
+.hits{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid #8795a3;border-radius:8px;z-index:5;margin-top:4px;box-shadow:0 8px 24px #0003;overflow:hidden}
+.hits button{display:flex;gap:12px;width:100%;border:0;background:none;padding:10px 14px;text-align:left;cursor:pointer}.hits button:hover,.hits button.on{background:var(--soft)}
+.hits b{min-width:110px}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 6px}.prog i{display:block;height:100%;background:var(--blue)}
+.langs{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.langs button{font-size:20px;padding:20px 34px;border-radius:12px}
+#ov{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20}
+.lg{display:flex;gap:4px;padding:10px 6px 4px}.lg button{flex:1;justify-content:center;padding:6px 4px;font-size:13px}
+.tip{font-size:13px;min-height:22px;color:var(--dim)}
+td.r{white-space:nowrap}summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<aside>
-  <h1>Day Trader Desk</h1>
-  <nav id="nav"></nav>
-  <div id="clock"></div>
-</aside>
-<main><div class="wrap">
-  <div id="demo" hidden><span><strong>Demo.</strong> Saved prices from Monday 19 October 2026, 10:15 AM New York. Your own desk is untouched.</span><button class="b" id="undemo">Leave demo</button></div>
-  <div id="page"></div>
-  <footer>Not financial advice. Most people who day trade lose money. Prices are free, unofficial and can lag, so check them at your broker. This app never sends orders.</footer>
-</div></main>
+<aside><h1>Day Trader Desk</h1><nav id="nav"></nav><div id="clock"></div><div class="lg" id="lg"></div></aside>
+<main><div class="wrap"><div id="page"></div><footer id="foot"></footer></div></main>
+<div id="ov" hidden></div>
 <div id="toasts" role="status"></div>
+<script src="lang.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -98,274 +115,272 @@ const el = (tag, props, ...kids) => {
     if (v == null) continue;
     if (k === 'on') e.addEventListener('click', v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
   }
-  e.append(...kids.flat(9).filter(k => k != null && k !== false));
+  e.append(...kids.flat(9).filter(k => k != null && k !== false && k !== ''));
   return e;
 };
 const sv = (tag, a, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
-const usd = n => n == null ? '–' : (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const big = n => n == null ? '–' : Math.abs(n) >= 1e9 ? '$' + (n / 1e9).toFixed(2) + 'B' : '$' + (n / 1e6).toFixed(1) + 'M';
-const pc = (n, plus = true) => n == null ? '–' : (plus && n > 0 ? '+' : '') + n.toFixed(1) + '%';
-const S = {page: 'trade', demo: false, st: {}, clock: null, watch: false, monitor: true, size: null, scan: null, news: null, facts: null, congress: null, placed: false, keep: {}};
+const LANGS = ['en', 'hi', 'mr'], NAMES = {en: 'English', hi: 'हिन्दी', mr: 'मराठी'};
+const S = {page: 'ideas', cfg: {}, trades: [], live: {}, mk: null, sym: '', st: null, co: null, news: null, ch: null, rng: '1y', scan: null, idx: 100, err: null, plan: null, f: {}, kind: true, ver: ''};
+const lang = () => S.cfg.lang || 'en';
+const T = (k, p = {}) => { const w = WORDS[k]; return w ? w[LANGS.indexOf(lang())].replace(/\{(\w+)\}/g, (_, x) => p[x] ?? '') : k; };
 const api = (name, ...a) => window.pywebview.api[name](...a);
 
-const PAGES = [['trade', 'Plan a trade'], ['scan', 'Find setups'], ['news', 'News'], ['alerts', 'Alerts'], ['facts', 'Earnings'], ['congress', 'Congress trades'], ['settings', 'Settings']];
-const SETUPS = {orb: 'Broke its opening range', breakout_20d: '20-day high', bull_flag: 'Bull flag', reclaim_ma20: 'Back above 20-day average', oversold: 'Oversold', oversold_bounce: 'Oversold bounce'};
+/* Numbers the Indian way: 12,34,567 and lakh crore. */
+const nf = (n, d = 2) => n.toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d});
+const rs = (n, d) => n == null ? '–' : (n < 0 ? '−₹' : '₹') + nf(Math.abs(n), d ?? (Math.abs(n) >= 10000 ? 0 : 2));
+const signed = (n, d) => (n > 0 ? '+' : '') + rs(n, d);
+const big = n => { if (n == null) return '–'; const a = Math.abs(n), s = n < 0 ? '−₹' : '₹'; return a >= 1e12 ? s + T('lcr', {n: nf(a / 1e12)}) : a >= 1e7 ? s + T('cr', {n: nf(a / 1e7, a >= 1e9 ? 0 : 1)}) : a >= 1e5 ? s + T('lakh', {n: nf(a / 1e5, 1)}) : rs(n, 0); };
+const pc = (n, plus = true, d = 1) => n == null ? '–' : (n > 0 && plus ? '+' : n < 0 ? '−' : '') + nf(Math.abs(n), d) + '%';
+const col = n => n == null ? '' : n >= 0 ? 'up-t' : 'down-t';
+const loc = () => ({en: 'en-IN', hi: 'hi-IN-u-nu-latn', mr: 'mr-IN-u-nu-latn'})[lang()];
+const day = iso => new Date(iso + 'T12:00:00+05:30').toLocaleDateString(loc(), {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'});
+const stamp = t => new Date(t * 1000).toLocaleString(loc(), {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata'});
 
+function why(r) {
+  const [k, f, a, b] = String(r.error).split(':');
+  if (k === 'range') return T('e_range', {k: T(f), a: nf(+a, a % 1 ? 1 : 0), b: nf(+b, 0)});
+  return T('e_' + k) + (k === 'bug' || k === 'file' ? ' ' + (r.detail || '') : '');
+}
 function toast(text, ring) {
-  const t = el('div', {className: 'toast' + (ring ? ' ring' : '')}, el('button', {'aria-label': 'Close', on: () => t.remove()}, '✕'), text);
+  const t = el('div', {className: 'toast' + (ring ? ' ring' : '')}, el('button', {'aria-label': T('cancel'), on: () => t.remove()}, '✕'), text);
   $('#toasts').append(t);
   if (!ring) setTimeout(() => t.remove(), 5000);
 }
-/* New York time in the user's own time zone. */
-function mine(date, hhmm) {
-  const [y, m, d] = date.split('-').map(Number), [h, mi] = hhmm.split(':').map(Number);
-  let t = Date.UTC(y, m - 1, d, h, mi);
-  const ny = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'});
-  const p = Object.fromEntries(ny.formatToParts(t).map(x => [x.type, +x.value]));
-  t += t - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
-  return new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
-}
-const today = () => S.clock ? S.clock.date : new Date().toISOString().slice(0, 10);
-const both = hhmm => `${hhmm} New York (${mine(today(), hhmm)} your time)`;
-
-/* A button that runs a tool: shows it is busy, can be stopped, puts errors next to it. */
-function runner(label, job, fn, extra = {}) {
-  const err = el('p', {className: 'err', role: 'alert', hidden: true}), prog = el('span', {className: 'dim sm', role: 'status'});
-  const stop = el('button', {className: 'b', hidden: true, on: () => api('stop', job)}, 'Stop');
-  const b = el('button', {className: 'b' + (extra.plain ? '' : ' p'), disabled: !!extra.disabled, on: async () => {
-    b.disabled = true; err.hidden = true; stop.hidden = false; prog.textContent = 'Working…';
-    const t0 = Date.now(), tick = setInterval(async () => {
-      const r = await api('progress', job), s = Math.round((Date.now() - t0) / 1000);
-      if (!stop.hidden) prog.textContent = `${s} s  ${r.text || ''}`;
-    }, 1500);
-    let r;
-    try { r = await fn(); } catch (e) { r = {ok: false, error: 'Something went wrong: ' + e}; }
-    clearInterval(tick); b.disabled = false; stop.hidden = true; prog.textContent = '';
-    if (r && !r.ok) { err.textContent = r.error; err.hidden = false; }
-  }}, label);
-  return {b, all: [b, stop, prog], err};
-}
+function beep() { try { const c = new AudioContext(); [0, .25, .5].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g).connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + .15); }); } catch (e) { } }
 const field = (label, input) => el('label', {className: 'f'}, label, input);
-const inp = (key, props = {}) => el('input', {value: S.keep[key] ?? '', oninput: e => S.keep[key] = e.target.value, ...props});
-const sel = (key, opts, change) => { S.keep[key] = S.keep[key] ?? opts[0][0]; return el('select', {onchange: e => { S.keep[key] = e.target.value; change && change(); }}, opts.map(([v, t]) => el('option', {value: v, selected: S.keep[key] === v}, t))); };
 const link = (url, text) => el('a', {tabIndex: 0, role: 'link', on: () => api('link', url), onkeydown: e => { if (e.key === 'Enter') api('link', url); }}, text);
+const seg = (opts, now, pick) => el('div', {className: 'seg'}, opts.map(([v, t]) => el('button', {'aria-pressed': String(v === now), on: () => pick(v)}, t)));
+const pill = v => el('span', {className: 'pill ' + v}, T('v_' + v));
+const err = e => e && el('p', {className: 'err', role: 'alert'}, e);
 
-/* ------------------------------------------------------------------ the trade */
-async function checkEntry() {
-  const r = await api('entry', S.keep.sym || '', S.keep.setup || 'orb', S.keep.level || '', S.keep.iv || '5m');
-  if (!r.ok) return r;
-  const was = (S.st.entry || {}).status;
-  S.st = await api('state'); S.size = null; S.placed = false;
-  if (r.entry.status === 'triggered') { if (S.watch && was !== 'triggered') { toast(`${r.entry.symbol}: entry at ${usd(r.entry.trigger.price)}, ${r.entry.trigger.time} New York`, true); beep(); } S.watch = false; }
-  if (r.entry.status === 'expired' || r.entry.status === 'no-data') S.watch = false;
-  if (S.page === 'trade') draw();
-  return r;
+async function setCfg(c) { const r = await api('save_config', c); if (r.ok) S.cfg = r.config; return r; }
+const style = after => el('div', {}, seg([['swing', T('swing')], ['intraday', T('intraday')]], S.cfg.mode, async m => { await setCfg({mode: m}); after(); }),
+  S.cfg.mode === 'intraday' && el('div', {className: 'say warn'}, T('intraday_warn')));
+
+/* ------------------------------------------------------------------ find stocks */
+function ideasPage() {
+  const j = S.scan, busy = j && j.running;
+  const go = async () => {
+    S.err = null;
+    const r = await api('scan', S.idx, S.cfg.mode);
+    if (!r.ok) { S.err = why(r); draw(); return; }
+    S.scan = {running: true, done: 0, total: S.idx}; draw(); poll();
+  };
+  return [el('h2', {}, T('nav_ideas')), el('p', {className: 'lead'}, T('ideas_lead')),
+    el('div', {className: 'card'}, el('div', {className: 'row', style: 'align-items:flex-end'}, field(T('look_in'), el('select', {disabled: busy, onchange: e => S.idx = +e.target.value}, [50, 100, 200, 500].map(n => el('option', {value: n, selected: S.idx === n}, T('idx', {n}))))),
+      el('button', {className: 'b p', id: 'go', disabled: busy, on: go}, T('scan')), busy && el('button', {className: 'b', on: () => api('stop_scan')}, T('stop_btn'))),
+      el('div', {style: 'margin-top:14px'}, style(() => { S.scan = null; draw(); })),
+      busy && el('div', {}, el('div', {className: 'prog'}, el('i', {style: `width:${j.total ? j.done / j.total * 100 : 0}%`})), el('span', {className: 'dim sm'}, T('scanning', {a: j.done, b: j.total}))), err(S.err || (j && j.error && T('e_' + j.error)))),
+    j && !busy && !j.error && el('div', {className: 'card', id: 'found'}, el('strong', {}, T('scan_done', {n: j.found.length, b: j.done, t: j.at})), j.failed ? el('span', {className: 'dim'}, '  ' + T('scan_failed', {n: j.failed})) : null,
+      j.found.length ? el('table', {style: 'margin-top:10px'}, el('thead', {}, el('tr', {}, [T('stock'), T('price'), T('signal'), T('strategy'), T('per100'), ''].map((x, i) => el('th', {className: i === 1 || i === 4 ? 'r' : ''}, x)))),
+        el('tbody', {}, j.found.map(d => el('tr', {}, el('td', {}, el('strong', {}, d.symbol), el('div', {className: 'dim sm'}, d.name)), el('td', {className: 'r'}, rs(d.quote.price), el('div', {className: 'sm ' + col(d.quote.pct)}, pc(d.quote.pct))), el('td', {}, pill(d.verdict)), el('td', {}, T('r_' + d.best.key)), el('td', {className: 'r ' + col(d.best.avg_r)}, d.best.avg_r == null ? '–' : signed(d.best.avg_r * 100, 0)), el('td', {className: 'r'}, el('button', {className: 'b', 'aria-label': T('see') + ' ' + d.symbol, on: () => openStock(d.symbol)}, T('see'))))))) : el('p', {className: 'dim'}, T('scan_none')))];
 }
-function gate(no, title, sub, state, ...body) {
-  return el('section', {className: 'gate ' + state}, el('div', {className: 'no', 'aria-hidden': true}, state === 'done' ? '✓' : state === 'bad' ? '!' : no),
-    el('div', {className: 'card'}, el('div', {className: 'head'}, el('h3', {}, title), el('span', {}, sub)), body));
+async function poll() {
+  const r = await api('scan_status');
+  if (r.ok) { S.scan = r.scan; if (S.page === 'ideas') draw(); }
+  if (S.scan.running) setTimeout(poll, 900);
 }
-function tradePage() {
-  const {entry: e, plan: p, timemachine: tm} = S.st, z = S.size, out = [el('h2', {}, 'Plan a trade'), el('p', {className: 'lead'}, 'Work down the list. Each step uses the one before it, and you decide your way out before you get in. US stocks, buying only.')];
-  // 1 entry
-  const setup = sel('setup', [['orb', 'Breaks its opening range'], ['level', 'Closes above a price']], draw);
-  const go = runner('Check entry', 'entry', checkEntry);
-  const sym = inp('sym', {className: 's', placeholder: 'TSLA', onkeydown: x => { if (x.key === 'Enter') go.b.click(); }});
-  const waiting = e && e.status === 'waiting';
-  out.push(gate(1, 'Entry', 'Has it given a reason to get in?', !e ? '' : e.status === 'triggered' ? 'done' : '',
-    el('div', {className: 'row'}, field('Stock', sym), field('Get in when it', setup), S.keep.setup === 'level' && field('Price', inp('level', {className: 's', placeholder: '371.20'})),
-      field('Bars', sel('iv', [['5m', '5 minutes'], ['1m', '1 minute']])), go.all,
-      e && el('button', {className: 'b t', on: async () => { await api('new_trade'); S.watch = false; S.size = null; S.placed = false; S.keep = {sym: ''}; await refresh(); }}, 'Start over')), go.err,
-    e && el('div', {className: 'say ' + (e.status === 'triggered' ? 'up' : e.status === 'waiting' ? '' : 'warn')},
-      el('strong', {}, e.status === 'triggered' ? `${e.symbol} gave an entry at ${usd(e.trigger.price)}, ${e.trigger.time} New York` : {waiting: `${e.symbol}: not yet`, expired: `${e.symbol}: no entry today`, 'no-data': `${e.symbol}: no prices to check`}[e.status] || e.status),
-      cap(e.reason), e.status === 'triggered' && e.minutes_since > 10 ? el('div', {}, `That was ${e.minutes_since} minutes ago, so the price may have moved on.`) : null),
-    e && e.opening_range && e.opening_range.high && el('div', {className: 'nums'}, num(usd(e.opening_range.high), 'Opening-range high'), num(usd(e.opening_range.low), 'Opening-range low'), e.last && num(usd(e.last.close), 'Last close, ' + e.last.bar_start + ' bar')),
-    waiting && !S.demo && el('div', {className: 'row', style: 'margin-top:14px'}, el('button', {className: 'b', on: () => { S.watch = !S.watch; draw(); }}, S.watch ? 'Stop watching' : 'Watch it for me'), S.watch && el('span', {className: 'dim'}, 'Checking every 30 seconds. You will hear a sound. Keep the app open.'))));
-  // 2 exit
-  const hasRange = e && e.setup === 'orb' && e.opening_range && e.opening_range.complete;
-  const stops = [...(hasRange ? [['or-mid', 'Middle of the opening range'], ['or-low', 'Low of the opening range']] : []), ['pct', 'Percent under the entry'], ['price', 'My price'], ['atr', 'Multiple of its usual move (ATR)']];
-  if (!S.keep.stopPicked || !stops.some(x => x[0] === S.keep.stop)) S.keep.stop = stops[0][0];
-  const ahead = e && e.status !== 'triggered';
-  const pl = runner(p ? 'Update plan' : 'Set stop and target', 'exit', async () => {
-    const r = await api('plan', S.keep.stop, S.keep.stopv || '', S.keep.target, S.keep.targetv || '', ahead ? S.keep.ahead || '' : '');
-    if (r.ok) { S.st = await api('state'); S.st.plan.warnings = r.plan.warnings; S.size = null; S.placed = false; draw(); }
-    return r;
-  }, {disabled: !e});
-  out.push(gate(2, 'Exit', 'Where do you get out, win or lose?', p ? 'done' : e ? '' : 'lock',
-    el('div', {className: 'row'}, ahead && field('Planned entry price', inp('ahead', {className: 's'})), field('Stop', sel('stop', stops, () => { S.keep.stopPicked = true; draw(); })),
-      S.keep.stop in {pct: 1, price: 1, atr: 1} && field({pct: 'Percent', price: 'Stop price', atr: 'Times ATR'}[S.keep.stop], inp('stopv', {className: 's', placeholder: {pct: '1', price: '', atr: '1.5'}[S.keep.stop]})),
-      field('Target', sel('target', [['2R', '2 × the risk'], ['1.5R', '1.5 × the risk'], ['1R', '1 × the risk'], ['3R', '3 × the risk'], ['price', 'My price']], draw)),
-      S.keep.target === 'price' && field('Target price', inp('targetv', {className: 's'})), pl.all), pl.err,
-    p && el('div', {className: 'nums'}, num(usd(p.entry), 'Entry'), num(usd(p.stop), 'Stop'), num(usd(p.target), 'Target'), num(usd(p.risk_per_share), 'Risk per share'), num(p.reward_risk.toFixed(1) + ' to 1', 'Reward to risk')),
-    p && el('p', {className: 'dim sm', style: 'margin:12px 0 0'}, `Be out by ${both(p.flat_by)} either way. A stop is a plan, not a guarantee: a fast market can fill past it.`),
-    p && (p.warnings || []).map(w => el('div', {className: 'say warn'}, cap(w)))));
-  // 3 odds
-  const od = runner('Replay it 10,000 times', 'timemachine', async () => { const r = await api('odds'); if (r.ok) { S.st = await api('state'); draw(); } return r; }, {disabled: !p, plain: !!tm});
-  out.push(gate(3, 'Odds', 'How has this kind of trade gone before?', tm ? 'done' : p ? '' : 'lock', el('div', {className: 'row'}, od.all, !tm && el('span', {className: 'dim'}, 'Optional, but a good reality check.')), od.err, tm && odds(tm)));
-  // 4 size + risk
-  const rk = z && z.risk && z.risk.results[0], sz = z && z.size.sizing, refused = z && (sz.refusal || (rk && rk.verdict !== 'PASS'));
-  const si = runner('Size it and check my limits', 'size', async () => { const r = await api('size'); if (r.ok) { S.size = r; draw(); } return r; }, {disabled: !p || S.placed, plain: !!z});
-  out.push(gate(4, 'Size and limits', 'How many shares can you afford to be wrong on?', !z ? (p ? '' : 'lock') : refused ? 'bad' : 'done', el('div', {className: 'row'}, si.all), si.err,
-    z && !sz.refusal && el('div', {className: 'nums'}, num(String(sz.qty), 'Shares'), num(usd(sz.cost), 'Cost'), num(usd(sz.max_loss), 'Loss if the stop fills'), num(sz.bound_by, 'What limits the size')),
-    z && sz.refusal && el('div', {className: 'say down'}, el('strong', {}, 'No order'), cap(typeof sz.refusal === 'string' ? sz.refusal : JSON.stringify(sz.refusal))),
-    rk && el('div', {className: 'say ' + (rk.verdict === 'PASS' ? 'up' : 'down')}, el('strong', {}, rk.verdict === 'PASS' ? 'PASS: within all your limits' : 'BLOCKED by your limits'), (rk.reasons || []).map(x => el('div', {}, cap(x))), (rk.warnings || []).map(x => el('div', {}, cap(x))))));
-  // 5 ticket
-  const t = z && z.ticket && z.ticket[0], ready = t && t.ready;
-  const pd = runner('Record it', 'ticket', async () => {
-    if (!/^\s*yes\b/i.test(S.keep.yes || '')) return {ok: false, error: 'Type yes to confirm that you placed this order.'};
-    const r = await api('placed', S.keep.yes || '', S.keep.fill || '');
-    if (r.ok) { S.placed = true; S.keep.yes = ''; S.st = await api('state'); toast('Recorded. Alerts are set for the stop, the target and the time to be out.'); draw(); }
-    return r;
-  });
-  const txt = t && ready ? `${t.tool_input.side.toUpperCase()} ${t.tool_input.qty} ${t.tool_input.symbol}, ${t.tool_input.type}, day. Stop-loss ${t.tool_input.stop_loss_stop_price}. Take-profit ${t.tool_input.take_profit_limit_price}.` : '';
-  out.push(gate(5, 'Ticket', 'You place it at your own broker.', S.placed ? 'done' : ready ? '' : 'lock',
-    !ready && !S.placed && el('p', {className: 'dim', style: 'margin:0'}, 'The ticket appears here once the trade passes your limits.'),
-    t && el('div', {hidden: !ready && !S.placed}, el('div', {className: 'ticket'}, el('strong', {}, `BUY ${t.tool_input.qty} ${t.tool_input.symbol}`),
-      el('dl', {}, el('dt', {}, 'Order type'), el('dd', {}, `Bracket, ${t.tool_input.type}, day`), el('dt', {}, 'Stop-loss'), el('dd', {}, usd(+t.tool_input.stop_loss_stop_price)), el('dt', {}, 'Take-profit'), el('dd', {}, usd(+t.tool_input.take_profit_limit_price)), el('dt', {}, 'Loss at the stop'), el('dd', {}, 'about ' + usd(t.max_loss)))),
-      S.placed ? el('div', {className: 'say up'}, el('strong', {}, 'Recorded as placed'), 'It counts toward today\'s limits, and its alerts are on.') : [
-        el('div', {className: 'row', style: 'margin:14px 0'}, el('button', {className: 'b', on: async () => { try { await navigator.clipboard.writeText(txt); toast('Order details copied'); } catch (x) { toast(txt); } }}, 'Copy order details')),
-        el('p', {className: 'sm dim', style: 'margin:0 0 8px'}, 'Practise with a paper-trading account first. After you place it, record it here so your daily limits count it.'),
-        el('div', {className: 'row'}, field('Type yes if you placed it', inp('yes', {className: 's', autocomplete: 'off'})), field('Filled price (optional)', inp('fill', {className: 's'})), pd.all), pd.err])));
+
+/* ------------------------------------------------------------------ one stock */
+function finder() {
+  const box = el('div', {className: 'hits', hidden: true}), inp = el('input', {id: 'q', placeholder: T('search_ph'), 'aria-label': T('stock'), autocomplete: 'off'});
+  let hits = [], at = 0, n = 0;
+  const show = () => { box.replaceChildren(...hits.map((h, i) => el('button', {className: i === at ? 'on' : '', on: () => openStock(h.symbol)}, el('b', {}, h.symbol), h.name))); box.hidden = !inp.value.trim(); if (!hits.length) box.append(el('p', {className: 'dim', style: 'padding:0 14px'}, T('e_pick'))); };
+  inp.oninput = async () => { const me = ++n, r = await api('search', inp.value); if (me === n && r.ok) { hits = r.hits; at = 0; show(); } };
+  inp.onkeydown = async e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = Math.max(0, Math.min(hits.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1))); show(); }
+    if (e.key === 'Escape') box.hidden = true;
+    if (e.key === 'Enter') { const r = await api('search', inp.value); if (r.ok && r.hits.length) openStock((r.hits.length > at && hits.length === r.hits.length ? r.hits[at] : r.hits[0]).symbol); else { hits = []; show(); } }
+  };
+  return el('div', {className: 'find'}, inp, box);
+}
+async function openStock(sym) {
+  Object.assign(S, {page: 'stock', sym, st: null, co: null, news: null, ch: null, err: null, plan: null, f: {}});
+  draw(); $('main').scrollTop = 0;
+  const same = () => S.sym === sym;
+  api('chart', sym, S.rng).then(r => { if (same()) { S.ch = r.ok ? r.points : []; draw(); } });
+  api('company', sym).then(r => { if (same()) { S.co = r.ok ? r.company : {error: why(r)}; draw(); } });
+  loadNews();
+  const r = await api('stock', sym, S.cfg.mode);
+  if (!same()) return;
+  if (!r.ok) { S.err = why(r); draw(); return; }
+  S.st = r.stock;
+  const p = r.stock.price, b = r.stock.best, d = x => x.toFixed(2);
+  S.f = b ? {e: d(p), s: d(b.stop), t: d(b.target), q: ''} : {e: d(p), s: d(p * .95), t: d(p * 1.1), q: ''};
+  await calc();
+}
+async function loadNews() { const sym = S.sym, r = await api('news', sym, lang()); if (S.sym === sym) { S.news = r.ok ? r.news : []; draw(); } }
+let calcNo = 0;
+async function calc(keep) {
+  const me = ++calcNo, r = await api('plan', S.sym, S.cfg.mode, S.f.e, S.f.s, S.f.t, S.cfg.practice, S.f.q);
+  if (me !== calcNo) return;
+  S.plan = r.ok ? r.plan : {error: why(r)};
+  if (keep) $('#out').replaceChildren(...planOut().flat(9).filter(Boolean)); else draw();
+}
+function say(w) {
+  const p = {...w};
+  if (w.rule) p.rule = T('r_' + w.rule);
+  if (w.code === 'illiquid') p.v = big(w.v); else if (w.code === 'overheated') p.v = nf(w.v, 0); else if (w.v != null) p.v = rs(w.v);
+  if (w.pct != null) p.pct = nf(w.pct, 1);
+  if (w.win != null) p.win = nf(w.win, 0);
+  return el('li', {className: w.good === true ? 'g' : w.good === false ? 'x' : ''}, T(w.code, p));
+}
+function planOut() {
+  const p = S.plan;
+  if (!p) return [el('p', {className: 'dim'}, T('loading'))];
+  if (p.error) return [err(p.error)];
+  const over = p.qty > p.suggested, bl = p.blocks.map(b => el('div', {className: 'say down'}, T('b_' + b)));
+  if (p.blocks.includes('levels')) return bl;
+  return [p.qty > 0 && el('div', {className: 'two'}, el('div', {}, T('if_target'), el('b', {className: col(p.profit)}, signed(p.profit, 0))), el('div', {}, T('if_stop'), el('b', {className: 'down-t'}, rs(-p.loss, 0)))),
+    p.qty > 0 && el('div', {className: 'nums'}, num(rs(p.cost, 0), T('invest')), num(rs(p.breakeven), T('breakeven')), num(rs(p.reward_risk), T('rr'))),
+    p.qty > 0 && el('p', {className: 'dim sm', style: 'margin:12px 0 0'}, T('after', {a: rs(Math.min(p.charges_target, p.charges_stop), 0), b: rs(Math.max(p.charges_target, p.charges_stop), 0)}), ' ', T('gap'), ' ', !S.f.q && T('l_' + p.limited_by)),
+    over && p.suggested > 0 && el('div', {className: 'say down'}, T('b_over', {n: p.suggested})), bl,
+    p.qty > 0 && el('div', {className: 'row', style: 'margin-top:16px;align-items:center'}, el('button', {className: 'b p', id: 'follow', on: async () => {
+      const r = await api('add_trade', S.sym, S.cfg.mode, S.f.e, S.f.s, S.f.t, p.qty, S.cfg.practice, S.st.best && S.st.best.key);
+      if (r.ok) { S.trades = r.trades; toast(T('saved')); S.kind = S.cfg.practice; follow(); draw(); } else toast(why(r));
+    }}, T('save_trade')), el('label', {}, el('input', {type: 'checkbox', checked: S.cfg.practice, style: 'min-height:0;margin-right:8px', onchange: async e => { await setCfg({practice: e.target.checked}); calc(true); }}), T('practice'))),
+    p.qty > 0 && el('p', {className: 'dim sm', style: 'margin:8px 0 0'}, T('save_note'))];
+}
+const num = (v, l, c) => el('div', {}, el('b', {className: c || ''}, v), l);
+function stockPage() {
+  const d = S.st, c = S.co, out = [el('h2', {}, T('nav_stock')), el('p', {className: 'lead'}, T('stock_lead')), el('div', {className: 'row', style: 'margin-bottom:14px;align-items:center'}, finder(), S.sym && el('button', {className: 'b', on: () => openStock(S.sym)}, T('refresh')))];
+  if (!S.sym) return out;
+  out.push(el('div', {className: 'card'}, style(() => openStock(S.sym))));
+  if (S.err) return [...out, err(S.err)];
+  if (!d) return [...out, el('p', {className: 'dim', role: 'status'}, T('loading'))];
+  const q = d.quote, sec = d.sector && lang() !== 'en' && SECTORS[d.sector] ? SECTORS[d.sector][lang() === 'hi' ? 0 : 1] : d.sector;
+  out.push(el('div', {className: 'head2'}, el('div', {}, el('h2', {id: 'nm'}, d.name), el('span', {className: 'dim'}, [d.symbol, 'NSE', sec, d.index && 'Nifty ' + d.index].filter(Boolean).join(' · '))),
+    el('div', {}, el('div', {className: 'px'}, rs(q.price, 2)), el('div', {className: col(q.change), style: 'text-align:right'}, `${signed(q.change, 2)} (${pc(q.pct, true, 2)})`), q.time && el('div', {className: 'dim sm', style: 'text-align:right'}, stamp(q.time)))));
+  out.push(el('section', {className: 'verdict ' + d.verdict, id: 'verdict'}, el('b', {}, T('v_' + d.verdict)), el('span', {}, T('s_' + d.verdict)), el('small', {}, T('as_of', {d: day(d.as_of)}))));
+  out.push(el('div', {className: 'card'}, el('h3', {}, T('why')), el('ul', {className: 'why'}, d.why.map(say)), d.verdict !== 'buy' && d.watch && el('p', {style: 'margin:10px 0 0'}, T('watch', {v: rs(d.watch)}))));
+  const box = (k, l) => field(l, el('input', {className: 's', inputMode: 'decimal', id: 'f-' + k, value: S.f[k] ?? '', placeholder: k === 'q' && S.plan && S.plan.suggested ? T('suggested', {n: S.plan.suggested}) : '', oninput: e => { S.f[k] = e.target.value; calc(true); }}));
+  out.push(el('div', {className: 'card'}, el('h3', {}, T('plan_title')), el('p', {className: 'dim', style: 'margin:4px 0 14px'}, T(d.best ? 'plan_lead' : 'plan_lead0')), el('div', {className: 'row'}, box('e', T('buy_at')), box('s', T('stoploss')), box('t', T('target')), box('q', T('shares'))), el('div', {id: 'out'}, planOut())));
+  if (d.rules.length) out.push(el('div', {className: 'card'}, el('h3', {}, T('strat_title')), el('p', {className: 'dim sm', style: 'margin:4px 0 8px'}, T('strat_note')), el('table', {}, el('thead', {}, el('tr', {}, [T('strategy'), T('today'), T('n_trades'), T('winners'), T('per100'), T('streak')].map((x, i) => el('th', {className: i > 1 ? 'r' : ''}, x)))),
+    el('tbody', {}, d.rules.map(r => el('tr', {}, el('td', {}, el('strong', {}, T('r_' + r.key)), el('div', {className: 'dim sm'}, T('d_' + r.key))), el('td', {}, r.on ? el('span', {className: 'pill buy'}, T('says_buy')) : el('span', {className: 'dim'}, T('says_none'))), el('td', {className: 'r'}, r.n), el('td', {className: 'r'}, r.n ? pc(r.win * 100, false, 0) : '–'), el('td', {className: 'r ' + col(r.avg_r)}, r.n ? signed(r.avg_r * 100, 0) : '–'), el('td', {className: 'r'}, r.n ? r.worst_run : '–')))))));
+  out.push(el('div', {className: 'card', id: 'chart'}, el('div', {className: 'row', style: 'justify-content:space-between;align-items:center;margin-bottom:8px'}, el('h3', {}, T('chart')), seg(['1d', '1m', '6m', '1y', '5y'].map(k => [k, T('c_' + k)]), S.rng, async k => { S.rng = k; S.ch = null; draw(); const s = S.sym, r = await api('chart', s, k); if (S.sym === s && S.rng === k) { S.ch = r.ok ? r.points : []; draw(); } })), S.ch ? S.ch.length > 1 ? chart(S.ch, d) : el('p', {className: 'dim'}, T('e_unknown')) : el('p', {className: 'dim'}, T('loading'))));
+  out.push(factsCard(d, c), resultsCard(c), newsCard());
+  if (c && c.about) out.push(el('details', {className: 'card'}, el('summary', {}, T('about')), el('p', {}, c.about), c.website && link(c.website, c.website)));
   return out;
 }
-const cap = s => s ? String(s)[0].toUpperCase() + String(s).slice(1) : '';
-const num = (v, l) => el('div', {}, el('b', {}, v), l);
-function odds(t) {
-  const m = t.mc, h = t.history, P = x => (x * 100).toFixed(1) + '%';
-  const seg = (v, bg, fg, name) => el('i', {style: `flex:${v};background:${bg};color:${fg}`, title: `${name} ${P(v)}`}, v > .1 ? `${name} ${P(v)}` : '');
-  return el('div', {}, el('div', {className: 'say'}, el('strong', {}, t.verdict), (t.verdict_notes || []).map(n => el('div', {}, cap(n)))),
-    el('div', {className: 'bar', role: 'img', 'aria-label': `Target first ${P(m.p_target)}, stop first ${P(m.p_stop)}, neither ${P(m.p_neither)}`}, seg(m.p_target, 'var(--up)', 'var(--card)', 'Target first'), seg(m.p_neither, 'var(--line)', 'var(--ink)', 'Neither'), seg(m.p_stop, 'var(--down)', 'var(--card)', 'Stop first')),
-    fan(t),
-    h && h.triggered ? el('p', {style: 'margin:10px 0 0'}, `On the last ${h.sessions} real sessions this rule fired ${h.triggered} times: ${h.target} hit the target, ${h.stop} hit the stop, ${h.close} neither.`) : null,
-    el('p', {className: 'dim sm', style: 'margin:6px 0 0'}, t.note), (t.warnings || []).map(w => el('div', {className: 'say warn'}, cap(w))));
+function chart(P, d) {
+  const W = 920, H = 330, L = 6, R = 78, top = 12, pb = 250, vb = 306, n = P.length, b = d.best && S.rng !== '5y' ? d.best : null;
+  const vals = P.flatMap(p => [p[1], p[3], p[4]]).filter(v => v != null).concat(b ? [b.stop, b.target] : []), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo || 1) * .04;
+  const x = i => L + i / (n - 1) * (W - L - R), y = v => top + (hi + pad - v) / (hi - lo + 2 * pad) * (pb - top), vm = Math.max(...P.map(p => p[2])) || 1;
+  const g = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': T('chart') + ': ' + rs(P[0][1]) + ' → ' + rs(P[n - 1][1])});
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g.append(sv('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--line)'}), sv('text', {x: W - R + 8, y: y(v) + 4}, rs(v, hi >= 1000 ? 0 : 1))); }
+  const bw = Math.max((W - L - R) / n * .7, .6);
+  P.forEach((p, i) => g.append(sv('rect', {x: x(i) - bw / 2, y: vb - p[2] / vm * 44, width: bw, height: p[2] / vm * 44, fill: 'var(--dim)', opacity: .35})));
+  const path = k => { let s = '', on = false; P.forEach((p, i) => { if (p[k] == null) { on = false; return; } s += (on ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p[k]).toFixed(1); on = true; }); return s; };
+  const lines = [[4, '#c06a00', 'avg200'], [3, '#8a4fbf', 'avg50']].filter(([k]) => P.some(p => p[k] != null));
+  lines.forEach(([k, c]) => g.append(sv('path', {d: path(k), fill: 'none', stroke: c, 'stroke-width': 1.6})));
+  g.append(sv('path', {d: path(1), fill: 'none', stroke: 'var(--blue)', 'stroke-width': 2.2}));
+  if (b) [[b.target, 'target', 'var(--up)'], [b.stop, 'stoploss', 'var(--down)']].forEach(([v, t, c]) => g.append(sv('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: c, 'stroke-width': 1.5, 'stroke-dasharray': '6 4'}), sv('text', {x: L + 4, y: y(v) - 5, style: `fill:${c};font-weight:600`}, T(t))));
+  const lab = t => S.rng === '1d' ? new Date(t * 1000).toLocaleTimeString(loc(), {hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata'}) : new Date(t * 1000).toLocaleDateString(loc(), S.rng === '5y' ? {month: 'short', year: 'numeric'} : {day: 'numeric', month: 'short'});
+  [0, .25, .5, .75, 1].forEach((f, k) => { const i = Math.round(f * (n - 1)); g.append(sv('text', {x: x(i), y: H - 6, 'text-anchor': k === 0 ? 'start' : k === 4 ? 'end' : 'middle'}, lab(P[i][0]))); });
+  const cur = sv('line', {y1: top, y2: vb, stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0}), tip = el('div', {className: 'tip'});
+  const rest = () => { cur.setAttribute('opacity', 0); tip.replaceChildren(el('span', {style: 'color:var(--blue)'}, '━ ' + T('price')), ...lines.map(([, c, t]) => el('span', {style: `color:${c};margin-left:16px`}, '━ ' + T(t))), el('span', {style: 'margin-left:16px'}, '▮ ' + T('volume'))); };
+  g.append(cur); rest();
+  g.addEventListener('pointermove', e => { const r = g.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * (n - 1)))), p = P[i]; cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('opacity', .6); tip.textContent = `${S.rng === '1d' ? stamp(p[0]) : day(new Date(p[0] * 1000).toISOString().slice(0, 10))}   ${rs(p[1])}   ${T('volume')}: ${nf(p[2], 0)}`; });
+  g.addEventListener('pointerleave', rest);
+  return el('div', {}, g, tip);
 }
-function fan(t) {
-  const B = t.mc.bands, T = t.mc.band_times, W = 860, H = 250, L = 8, R = 118, top = 10, bot = 24, all = B.flat().concat(t.plan.stop, t.plan.target);
-  const lo = Math.min(...all), hi = Math.max(...all), x = i => L + i / (B.length - 1) * (W - L - R), y = v => top + (hi - v) / (hi - lo) * (H - top - bot);
-  const n = B[0].length, area = (a, b) => 'M' + B.map((r, i) => x(i) + ',' + y(r[a])).join('L') + 'L' + B.map((r, i) => x(i) + ',' + y(r[b])).reverse().join('L') + 'Z';
-  const g = sv('svg', {viewBox: `0 0 ${W} ${H}`, width: '100%', role: 'img', 'aria-label': 'Range of the replayed prices from your entry to the close'});
-  g.append(sv('path', {d: area(0, n - 1), fill: 'var(--blue)', opacity: .14}), sv('path', {d: area(1, n - 2), fill: 'var(--blue)', opacity: .22}), sv('path', {d: 'M' + B.map((r, i) => x(i) + ',' + y(r[(n - 1) / 2])).join('L'), fill: 'none', stroke: 'var(--blue)', 'stroke-width': 2}));
-  for (const [v, name, c] of [[t.plan.target, 'Target', 'var(--up)'], [t.plan.entry, 'Entry', 'var(--dim)'], [t.plan.stop, 'Stop', 'var(--down)']])
-    g.append(sv('line', {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: c, 'stroke-width': 1.5, 'stroke-dasharray': '5 4'}), sv('text', {x: W - R + 8, y: y(v) + 4, style: `fill:${c};font-weight:600`}, `${name} ${v.toFixed(2)}`));
-  [0, Math.floor(B.length / 2), B.length - 1].forEach((i, k) => g.append(sv('text', {x: x(i), y: H - 6, 'text-anchor': ['start', 'middle', 'end'][k]}, T[i])));
-  return el('div', {}, g, el('p', {className: 'dim sm', style: 'margin:0'}, 'Shaded: where the replays went. Darker is more common, the line is the middle one. Times are New York.'));
+function factsCard(d, c) {
+  const q = d.quote, f = (l, v, k) => v == null || v === '–' ? null : el('div', {}, el('b', {className: k || ''}, v), l), P = v => v == null ? null : pc(v * 100, false), G = v => v == null ? null : pc(v * 100);
+  const range = (a, b) => a && b ? `${rs(a)} – ${rs(b)}` : null, r = d.returns, ok = c && !c.error;
+  return el('div', {className: 'card', id: 'facts'}, el('h3', {}, T('facts')), el('div', {className: 'facts'}, f(T('day_range'), range(q.low, q.high)), f(T('year_range'), range(q.low52, q.high52)),
+    r && ['1m', '6m', '1y', '5y'].map(k => r[k] != null && f(`${T('ret')}, ${T('c_' + k)}`, pc(r[k]), col(r[k]))),
+    ok && [f(T('mcap'), c.market_cap && big(c.market_cap)), f(T('pe'), c.pe && nf(c.pe, 1)), f(T('pb'), c.pb && nf(c.pb, 1)), f(T('eps'), c.eps != null ? rs(c.eps) : null, c.eps < 0 ? 'down-t' : ''), f(T('roe'), P(c.roe)), f(T('margin'), P(c.margin)), f(T('debt'), c.debt_equity == null ? null : nf(c.debt_equity, 0) + '%'), f(T('sales_g'), G(c.sales_growth), col(c.sales_growth)), f(T('profit_g'), G(c.profit_growth), col(c.profit_growth)), f(T('dividend'), P(c.dividend_yield)), f(T('promoters'), P(c.promoters)), f(T('institutions'), P(c.institutions)), f(T('avg_vol'), d.avg_volume && nf(d.avg_volume, 0)), f(T('next_results'), c.results_in != null ? day(c.results_date) + (c.results_estimated ? ` (${T('estimated')})` : '') : null)]),
+    !c && el('p', {className: 'dim'}, T('loading')), c && c.error && el('p', {className: 'dim'}, c.error),
+    ok && c.analysts >= 3 && c.analyst_mean && el('p', {style: 'margin:16px 0 0'}, T('analysts', {n: c.analysts, v: rs(c.analyst_mean, 0), a: rs(c.analyst_low, 0), b: rs(c.analyst_high, 0)})));
+}
+function resultsCard(c) {
+  if (!c || c.error) return null;
+  const t = (rows, title, sales = rows.some(r => r.sales != null)) => rows.length ? el('div', {style: 'flex:1;min-width:300px'}, el('strong', {}, title), el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, T('period')), sales && el('th', {className: 'r'}, T('sales')), el('th', {className: 'r'}, T('profit')))), el('tbody', {}, [...rows].reverse().map(r => el('tr', {}, el('td', {}, day(r.end)), sales && el('td', {className: 'r'}, big(r.sales)), el('td', {className: 'r ' + (r.profit < 0 ? 'down-t' : '')}, big(r.profit))))))) : null;
+  const a = t(c.quarters, T('quarterly')), b = t(c.years, T('yearly'));
+  return (a || b) && el('div', {className: 'card', id: 'results'}, el('h3', {}, T('results')), el('div', {className: 'row', style: 'align-items:flex-start;gap:36px;margin-top:10px'}, a, b));
+}
+const newsCard = () => el('div', {className: 'card', id: 'news'}, el('h3', {}, T('news')), !S.news ? el('p', {className: 'dim'}, T('loading')) : S.news.length ? S.news.slice(0, 12).map(n => el('div', {className: 'item'}, link(n.link, n.title), el('div', {className: 'dim sm'}, `${n.source}, ${stamp(n.time)}`))) : el('p', {className: 'dim'}, T('no_news')));
+
+/* ------------------------------------------------------------------ my trades */
+function tradesPage() {
+  const mine = S.trades.filter(t => t.practice === S.kind), open = mine.filter(t => !t.closed), done = mine.filter(t => t.closed).reverse(), L = t => S.live[t.id];
+  const sum = a => a.reduce((x, y) => x + y, 0), won = done.filter(t => t.net > 0).length, act = S.act;
+  const refresh = r => { if (r.ok) { S.trades = r.trades; S.act = null; S.err = null; } else S.err = why(r); draw(); };
+  const row = t => {
+    const l = L(t), hit = l && l.hit[0];
+    return [el('tr', {}, el('td', {}, el('strong', {}, t.symbol), el('div', {className: 'dim sm'}, `${t.qty} × ${rs(t.entry)}, ${day(t.opened.slice(0, 10))}`)), el('td', {className: 'r'}, l ? rs(l.price) : '–'), el('td', {className: 'r'}, rs(t.stop)), el('td', {className: 'r'}, rs(t.target)), el('td', {className: 'r ' + (l ? col(l.net) : '')}, el('strong', {}, l ? signed(l.net, 0) : '–')),
+      el('td', {className: 'r'}, el('button', {className: 'b t', on: () => { S.act = {id: t.id, k: 'raise'}; draw(); $('#act').focus(); }}, T('raise_btn')), el('button', {className: 'b', on: () => { S.act = {id: t.id, k: 'close'}; draw(); $('#act').focus(); }}, T('close_btn')))),
+    l && el('tr', {}, el('td', {colSpan: 6, style: 'padding-top:0'}, el('span', {className: 'pill ' + (hit === 'stop' || hit === 'time' ? 'avoid' : hit ? 'buy' : 'wait')}, T(hit ? 't_' + hit : 't_ok')))),
+    act && act.id === t.id && el('tr', {}, el('td', {colSpan: 6}, el('div', {className: 'row'}, field(T(act.k === 'close' ? 'sold_at' : 'new_stop'), el('input', {id: 'act', className: 's', value: act.k === 'close' ? (l ? l.price.toFixed(2) : '') : l && l.price > t.entry && t.stop < t.entry ? t.entry.toFixed(2) : ''})), el('button', {className: 'b p', on: async () => refresh(await api(act.k === 'close' ? 'close_trade' : 'raise_stop', t.id, $('#act').value))}, T('save')), el('button', {className: 'b', on: () => { S.act = null; S.err = null; draw(); }}, T('cancel'))), err(S.err)))];
+  };
+  return [el('h2', {}, T('nav_trades')), el('p', {className: 'lead'}, T('trades_lead')), el('div', {style: 'margin-bottom:14px'}, seg([[true, T('practice_s')], [false, T('real')]], S.kind, k => { S.kind = k; draw(); })),
+    el('div', {className: 'card'}, el('div', {className: 'nums', style: 'margin:0'}, num(open.length && open.every(L) ? signed(sum(open.map(t => L(t).net)), 0) : open.length ? '–' : rs(0, 0), T('open_pl'), open.every(L) ? col(sum(open.map(t => L(t).net))) : ''), num(rs(sum(open.map(t => Math.max((t.entry - t.stop) * t.qty, 0))), 0), T('at_risk')), num(signed(sum(done.map(t => t.net)), 0), T('total_pl'), col(sum(done.map(t => t.net)))), done.length && num(T('of', {a: won, b: done.length}), T('win_rate')))),
+    el('div', {className: 'card'}, el('h3', {}, T('open_trades')), open.length ? el('table', {style: 'margin-top:8px'}, el('thead', {}, el('tr', {}, [T('stock'), T('now'), T('stoploss'), T('target'), T('pl'), ''].map((x, i) => el('th', {className: i ? 'r' : ''}, x)))), el('tbody', {}, open.map(row))) : el('p', {className: 'dim', style: 'margin:8px 0 0'}, T('none_open'))),
+    done.length > 0 && el('div', {className: 'card'}, el('h3', {}, T('closed_trades')), el('table', {style: 'margin-top:8px'}, el('tbody', {}, done.map(t => el('tr', {}, el('td', {}, el('strong', {}, t.symbol), el('div', {className: 'dim sm'}, day(t.closed.slice(0, 10)))), el('td', {}, `${t.qty} × ${rs(t.entry)} → ${rs(t.exit)}`), el('td', {className: 'r ' + col(t.net)}, el('strong', {}, signed(t.net, 0))), el('td', {className: 'r'}, el('button', {className: 'b t', on: async e => { if (e.target.dataset.sure) refresh(await api('delete_trade', t.id)); else { e.target.dataset.sure = 1; e.target.textContent = T('sure'); } }}, T('remove'))))))))];
+}
+async function follow() {
+  if (!S.trades.some(t => !t.closed)) return;
+  const r = await api('follow');
+  if (!r.ok) return;
+  r.live.forEach(l => S.live[l.id] = l);
+  r.events.forEach(e => toast(`${e.symbol} ${rs(e.price)}: ${T('t_' + e.kind)}`, true));
+  if (r.events.length) beep();
+  if (S.page === 'trades' && !S.act) draw(); else nav0();
 }
 
-/* ------------------------------------------------------------------ other pages */
-function scanPage() {
-  const r = S.scan || (S.st.watchlist ? {...S.st.watchlist} : null);
-  const go = runner('Scan', 'scan', async () => { const x = await api('scan', S.keep.mode, S.keep.which, S.keep.list || ''); if (x.ok) { S.scan = x.scan; draw(); } return x; });
-  const plan = h => el('button', {className: 'b', 'aria-label': 'Plan ' + h.symbol, on: async () => { await api('new_trade'); S.size = null; S.placed = false; S.keep.sym = h.symbol; S.keep.setup = 'orb'; S.st = await api('state'); nav('trade'); }}, 'Plan');
-  const orb = r && r.mode === 'orb';
-  return [el('h2', {}, 'Find setups'), el('p', {className: 'lead'}, 'Lists charts that match a pattern. It is not a list of stocks to buy.'),
-    el('div', {className: 'card'}, el('div', {className: 'row'}, field('Look for', sel('mode', [['orb', 'Opening-range breakouts today'], ['daily', 'Daily patterns (best before the open)']])),
-      field('In', sel('which', [['popular', '100 popular US stocks'], ['mine', 'My list'], ['all', 'All US stocks (several minutes)']], draw)), S.keep.which === 'mine' && field('Symbols', inp('list', {className: 'w', placeholder: 'TSLA, NVDA, AMD'})), go.all), go.err,
-      S.clock && !S.clock.open && !S.demo && el('p', {className: 'dim sm', style: 'margin:12px 0 0'}, `Opening-range breakouts need an open market, from 15 minutes after the bell. The market is closed now (${S.clock.reason}).`)),
-    r && el('div', {className: 'card'}, el('div', {className: 'gate-head'}, el('strong', {}, `${r.hits.length} of ${r.scanned} charts match`), el('span', {className: 'dim'}, `  as of ${r.as_of}` + (r.failed ? `, ${r.failed} could not be read` : ''))),
-      r.hits.length ? el('table', {style: 'margin-top:10px'}, el('thead', {}, el('tr', {}, ['Stock', 'Price', orb ? 'Broke out at' : 'Pattern', orb ? 'Above the range' : 'RSI', ''].map((x, i) => el('th', {className: i === 1 || i === 3 ? 'r' : ''}, x)))),
-        el('tbody', {}, r.hits.slice(0, 100).map(h => el('tr', {}, el('td', {}, el('strong', {}, h.symbol)), el('td', {className: 'r'}, usd(h.price)), el('td', {}, orb ? h.at + ' New York' : h.setups.map(s => el('span', {className: 'tag'}, SETUPS[s] || s))), el('td', {className: 'r'}, orb ? pc(h.pct_over, true).replace('.0%', '%') : h.rsi), el('td', {className: 'r'}, plan(h)))))) : el('p', {className: 'dim'}, 'Nothing matches right now.'))];
-}
-function newsPage() {
-  const go = runner('Get news', 'news', async () => { const x = await api('news', S.keep.nt || '', S.keep.nh || 48); if (x.ok) { S.news = x.news; draw(); } return x; }), n = S.news;
-  const ny = t => new Date(t).toLocaleString([], {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
-  return [el('h2', {}, 'News'), el('p', {className: 'lead'}, 'Headlines and company filings, newest first. Headlines are leads, not facts, so open the story before acting.'),
-    el('div', {className: 'card'}, el('div', {className: 'row'}, field('Stocks', inp('nt', {className: 'w', placeholder: S.demo ? 'TSLA, AAPL, KO (demo)' : 'TSLA, NVDA', disabled: S.demo})), field('From the last', sel('nh', [['48', '2 days'], ['12', '12 hours'], ['168', '7 days']])), go.all), go.err),
-    n && el('div', {className: 'card'}, el('div', {className: 'nums', style: 'margin:0 0 8px'}, n.moves.map(m => el('div', {}, el('b', {className: m.pct >= 0 ? 'up-t' : 'down-t'}, (m.pct > 0 ? '+' : '') + (m.pct ?? 0).toFixed(2) + '%'), `${m.ticker} today, ${usd(m.price)}`))),
-      n.items.length ? n.items.map(i => el('div', {className: 'item'}, i.link ? link(i.link, i.title) : i.title, el('div', {className: 'dim sm'}, `${i.ticker}, ${i.source}, ${ny(i.time)}  `, (i.tags || []).map(x => el('span', {className: 'tag'}, x))))) : el('p', {className: 'dim'}, 'No news in that time.')),
-    !S.demo && !(S.st.config || {}).sec_user_agent && el('p', {className: 'dim sm'}, 'To include company filings from the SEC, add your name and email in Settings.')];
-}
-const describe = r => ({opening_bell: () => 'The market opens', time: () => `${cap(r.label || 'Time alert')}: ${both(r.at)}`, pct_move: () => `${r.symbol} moves ${r.pct}% or more`, above: () => `${r.symbol} reaches ${usd(r.price)} or more`, target: () => `${r.symbol} reaches its target, ${usd(r.price)}`, below: () => `${r.symbol} falls to ${usd(r.price)} or less`, stop: () => `${r.symbol} falls to its stop, ${usd(r.price)}`}[r.type] || (() => r.id))();
-function alertsPage() {
-  const k = S.keep, reload = r => { if (r.ok) { S.st.alerts = r.alerts; draw(); } return r; };
-  const add = runner('Add alert', 'alerts', async () => reload(await api('add_alert', k.kind, k.as || '', k.av || '', k.al || '')));
-  const chk = runner('Check now', 'check_alerts', async () => { const r = await checkAlerts(); if (r.ok) toast(r.check.rings.length ? 'See the alerts that rang' : 'Nothing has hit'); return r; }, {plain: true});
-  const kind = sel('kind', [['above', 'Price rises to'], ['below', 'Price falls to'], ['pct', 'Moves by percent'], ['time', 'A time of day'], ['bell', 'The market opens']], draw);
-  return [el('h2', {}, 'Alerts'), el('p', {className: 'lead'}, 'Checked every minute while this app is open and the US market is open. Prices can lag, so never use an alert in place of a stop order at your broker.'),
-    el('div', {className: 'card'}, el('div', {className: 'row'}, field('Tell me when', kind), !['time', 'bell'].includes(k.kind) && field('Stock', inp('as', {className: 's', placeholder: 'TSLA'})),
-      k.kind !== 'bell' && field({pct: 'Percent', time: 'New York time'}[k.kind] || 'Price', inp('av', {className: 's', placeholder: {pct: '3', time: '15:55'}[k.kind] || ''})), k.kind === 'time' && field('Say', inp('al', {placeholder: 'Close everything'})), add.all), add.err),
-    el('div', {className: 'card'}, el('div', {className: 'row', style: 'justify-content:space-between;align-items:center'}, el('label', {}, el('input', {type: 'checkbox', checked: S.monitor, style: 'min-height:0;margin-right:8px', onchange: e => S.monitor = e.target.checked}), 'Check every minute'), el('div', {className: 'row'}, chk.all)), chk.err,
-      (S.st.alerts || []).length ? el('table', {}, el('tbody', {}, S.st.alerts.map(r => el('tr', {}, el('td', {}, describe(r), r.date && el('span', {className: 'dim'}, '  on ' + r.date)), el('td', {className: 'r'}, r.price && el('button', {className: 'b t', on: async () => { reload(await api('reset_alert', r.id)); toast('It can ring again'); }}, 'Ring again'), el('button', {className: 'b t', 'aria-label': 'Remove: ' + describe(r), on: async () => reload(await api('remove_alert', r.id))}, 'Remove')))))) : el('p', {className: 'dim', style: 'margin:12px 0 0'}, 'No alerts yet. Recording a trade adds its stop, target and time to be out.'))];
-}
-function factsPage() {
-  const go = runner('Read filings', 'facts', async () => { const x = await api('facts', S.keep.ft || ''); if (x.ok) { S.facts = x.facts; draw(); } return x; });
-  const g = v => el('span', {className: v == null ? '' : v >= 0 ? 'up-t' : 'down-t'}, pc(v));
-  return [el('h2', {}, 'Earnings'), el('p', {className: 'lead'}, 'Reported numbers from company filings at the SEC, quarter by quarter, compared with a year earlier.'),
-    el('div', {className: 'card'}, el('div', {className: 'row'}, field('Company', inp('ft', {className: 's', placeholder: 'AAPL', disabled: S.demo})), go.all), go.err),
-    (S.facts || []).map(f => f.result ? el('div', {className: 'card'}, el('h3', {}, `${f.result.entity} (${f.ticker})`), el('p', {}, cap((f.changes || [])[0] || '')),
-      el('table', {}, el('thead', {}, el('tr', {}, ['Quarter', 'Revenue', 'vs a year ago', 'Net income', 'vs a year ago', 'EPS', 'Net margin'].map((x, i) => el('th', {className: i ? 'r' : ''}, x)))),
-        el('tbody', {}, f.result.rows.map(q => el('tr', {}, el('td', {}, q.fiscal || q.end, q.derived && el('span', {className: 'dim'}, ' (worked out)')), el('td', {className: 'r'}, big(q.revenue)), el('td', {className: 'r'}, g(q.revenue_yoy)), el('td', {className: 'r'}, big(q.net_income)), el('td', {className: 'r'}, g(q.net_income_yoy)), el('td', {className: 'r'}, usd(q.eps_diluted)), el('td', {className: 'r'}, pc(q.net_margin, false)))))),
-      f.filings && el('p', {style: 'margin:14px 0 0'}, f.filings.earnings_8k && link(f.filings.earnings_8k.exhibit || f.filings.earnings_8k.url, 'Latest earnings release'), '   ', f.filings.report && link(f.filings.report.url, 'Latest ' + f.filings.report.form))) : el('div', {className: 'card'}, `${f.ticker}: ${f.note || 'no filings found'}`))];
-}
-function congressPage() {
-  const go = runner('Look up', 'ptr', async () => { const x = await api('congress', S.keep.cm || '', S.keep.cs || ''); if (x.ok) { S.congress = x.filings; draw(); } return x; }), c = S.congress;
-  return [el('h2', {}, 'Congress trades'), el('p', {className: 'lead'}, 'Public stock-trade reports from members of the US House. They can arrive up to 45 days after the trade, and amounts are ranges.'),
-    el('div', {className: 'card'}, el('div', {className: 'row'}, field('Member\'s last name', inp('cm', {placeholder: 'Everyone'})), field('Filed since', inp('cs', {className: 's', placeholder: '2026-10-01'})), go.all), go.err),
-    c && el('div', {className: 'card'}, c.length ? el('table', {}, el('thead', {}, el('tr', {}, ['Filed', 'Member', 'District', ''].map(x => el('th', {}, x)))), el('tbody', {}, c.map(f => el('tr', {}, el('td', {}, f.filed), el('td', {}, f.name), el('td', {}, f.district), el('td', {className: 'r'}, link(f.url, 'Open report')))))) : el('p', {className: 'dim', style: 'margin:0'}, 'No reports match.'))];
-}
+/* ------------------------------------------------------------------ strategies, settings */
+const RULES = {swing: {breakout: [2, 2, 40], pullback: [1.5, 2, 20], supertrend: [2, 2, 40], dip: [2, 1, 10]}, intraday: {orb: 0, vwap: 0}};
+const rulesPage = () => [el('h2', {}, T('nav_rules')), el('p', {className: 'lead'}, T('rules_lead')), ['swing', 'intraday'].map(m => el('div', {className: 'card'}, el('h3', {}, T(m)), Object.entries(RULES[m]).map(([k, v]) => el('div', {className: 'item'}, el('strong', {}, T('r_' + k)), el('div', {}, T('d_' + k)), el('div', {className: 'dim sm'}, v ? T('x_swing', {k: v[0], m: v[1], d: v[2]}) : T('x_intraday')))))), el('div', {className: 'say warn'}, T('rules_limits'))];
 function settingsPage() {
-  const c = S.st.config || {}, v = {};
-  const F = (k, label) => field(label, el('input', {value: Array.isArray(c[k]) ? c[k].join(', ') : c[k] ?? '', oninput: e => v[k] = e.target.value}));
-  const pdt = el('input', {type: 'checkbox', checked: !!c.pdt_guard, style: 'min-height:0;width:auto;margin-right:8px', onchange: e => v.pdt_guard = e.target.checked});
-  const save = runner('Save settings', 'cfg', async () => { const r = await api('save_config', v); if (r.ok) { S.st.config = r.config; S.size = null; toast('Settings saved'); } return r; });
-  return [el('h2', {}, 'Settings'), el('p', {className: 'lead'}, 'Your own limits. A trade that breaks one is blocked. Amounts are in US dollars, times are New York.'),
-    el('div', {className: 'card'}, el('h3', {}, 'Money'), el('div', {className: 'grid', style: 'margin-top:12px'}, F('budget', 'Trading budget'), F('max_loss_per_trade_usd', 'Most to lose on one trade'), F('max_daily_loss_usd', 'Most to lose in a day'), F('max_order_usd', 'Largest order'), F('max_position_pct', 'Largest share of budget in one stock (%)'), F('cash_buffer_pct', 'Always keep in cash (%)'))),
-    el('div', {className: 'card'}, el('h3', {}, 'Discipline'), el('div', {className: 'grid', style: 'margin-top:12px'}, F('max_trades_per_day', 'Trades per day'), F('min_reward_risk', 'Lowest reward to risk'), F('no_entries_before', 'No entries before'), F('no_entries_after', 'No entries after'), F('flat_by', 'Be out by'), F('blocked', 'Stocks to block')), el('label', {style: 'display:block;margin-top:14px'}, pdt, 'Warn me before a 4th day trade in 5 days (if your broker still uses that rule)')),
-    el('div', {className: 'card'}, el('h3', {}, 'SEC filings'), el('p', {className: 'dim sm'}, 'The SEC asks everyone who reads its data by program for a name and email. It is sent only to sec.gov.'), F('sec_user_agent', 'Name and email')),
-    el('div', {className: 'row'}, save.all, el('button', {className: 'b', on: () => api('open_folder')}, 'Open data folder'), !S.demo && el('button', {className: 'b', on: () => setDemo(true)}, 'Try the demo')), save.err,
-    el('p', {className: 'dim sm'}, `Version ${S.st.version}. Built on `, link('https://github.com/Jakeschincariol/day-trader-skill', 'day-trader-skill'), ' by Jake Schincariol (MIT licence).')];
+  const v = {}, F = k => field(T(k), el('input', {value: S.cfg[k], id: 'c-' + k, oninput: e => v[k] = e.target.value})), e = el('div');
+  return [el('h2', {}, T('nav_settings')), el('p', {className: 'lead'}, T('set_lead')),
+    el('div', {className: 'card'}, el('h3', {}, T('language')), el('div', {style: 'margin-top:10px'}, seg(LANGS.map(l => [l, NAMES[l]]), lang(), setLang))),
+    el('div', {className: 'card'}, el('h3', {}, T('money')), el('div', {className: 'grid', style: 'margin-top:12px'}, ['capital', 'risk_pct', 'max_open_risk_pct', 'max_position_pct', 'max_trades', 'max_month_loss_pct', 'min_reward_risk'].map(F))),
+    el('div', {className: 'card'}, el('h3', {}, T('broker')), el('p', {className: 'dim sm', style: 'margin:4px 0 12px'}, T('broker_note')), el('div', {className: 'grid'}, ['brokerage_delivery_pct', 'brokerage_delivery_max', 'brokerage_intraday_pct', 'brokerage_intraday_max', 'dp_charge'].map(F))),
+    el('div', {className: 'row'}, el('button', {className: 'b p', id: 'save', on: async () => { const r = await setCfg(v); if (r.ok) { toast(T('saved_set')); draw(); } else e.replaceChildren(err(why(r))); }}, T('save')), el('button', {className: 'b', on: () => api('open_folder')}, T('folder'))), e,
+    el('p', {className: 'dim sm'}, T('credit', {v: S.ver}), ' ', link('https://github.com/Jakeschincariol/day-trader-skill', 'day-trader-skill'), ' (MIT).')];
 }
+async function setLang(l) { await setCfg({lang: l}); document.documentElement.lang = l; $('#ov').hidden = true; draw(); clock(); if (S.page === 'stock' && S.sym) { S.news = null; draw(); loadNews(); } }
 
 /* ------------------------------------------------------------------ frame */
-const VIEW = {trade: tradePage, scan: scanPage, news: newsPage, alerts: alertsPage, facts: factsPage, congress: congressPage, settings: settingsPage};
+const VIEW = {ideas: ideasPage, stock: stockPage, trades: tradesPage, rules: rulesPage, settings: settingsPage};
+function nav0() {
+  const n = S.trades.filter(t => !t.closed).length;
+  $('#nav').replaceChildren(...Object.keys(VIEW).map(k => el('button', {'aria-current': S.page === k ? 'page' : null, style: 'width:100%', on: () => { S.page = k; S.err = null; S.act = null; draw(); $('main').scrollTop = 0; if (k === 'trades') follow(); }}, T('nav_' + k), k === 'trades' && n ? el('b', {className: 'n'}, n) : null)));
+  $('#lg').replaceChildren(...LANGS.map(l => el('button', {lang: l, 'aria-current': lang() === l ? 'page' : null, on: () => setLang(l)}, NAMES[l])));
+}
 function draw() {
-  $('#nav').replaceChildren(...PAGES.map(([k, t]) => el('button', {'aria-current': S.page === k ? 'page' : null, style: 'width:100%', on: () => nav(k)}, t, k === 'alerts' && (S.st.alerts || []).length ? el('b', {className: 'n'}, S.st.alerts.length) : null)));
-  $('#demo').hidden = !S.demo;
-  const y = $('main').scrollTop, f = VIEW[S.page]();
-  if (S.page === 'trade' && !S.demo && !S.st.entry) f.push(el('p', {className: 'dim'}, 'New here? ', el('a', {tabIndex: 0, role: 'button', on: () => setDemo(true), onkeydown: e => { if (e.key === 'Enter') setDemo(true); }}, 'Try the demo'), ' with a real Tesla trading day.'));
-  $('#page').replaceChildren(...f.flat(9).filter(Boolean));
+  nav0(); $('#foot').textContent = T('foot');
+  const y = $('main').scrollTop, a = document.activeElement, id = a && a.id, v = a && a.id === 'q' ? a.value : null, pos = a && a.selectionStart;
+  $('#page').replaceChildren(...VIEW[S.page]().flat(9).filter(Boolean));
   $('main').scrollTop = y;
+  const b = id && document.getElementById(id);
+  if (b) { if (v != null) b.value = v; b.focus({preventScroll: true}); try { b.setSelectionRange(pos, pos); } catch (e) { } }
 }
-function nav(p) { S.page = p; draw(); $('main').scrollTop = 0; }
-async function refresh() { S.st = await api('state'); S.demo = S.st.demo; draw(); }
-async function setDemo(on) {
-  Object.assign(S, {watch: false, size: null, placed: false, scan: null, news: null, facts: null, congress: null, keep: on ? {sym: 'TSLA', target: '1R'} : {}, page: 'trade'});
-  S.st = await api('demo', on); S.demo = S.st.demo; await tick(); draw();
+function clock() {
+  const m = S.mk;
+  $('#clock').replaceChildren(...(m ? [el('strong', {}, T(m.open ? 'open' : m.holiday ? 'holiday' : 'closed')), T('hours'), m.nifty ? el('div', {style: 'margin-top:6px'}, `Nifty 50  ${nf(m.nifty.price, 0)}  ${pc(m.nifty.pct, true, 2)}`) : ''] : []));
 }
-$('#undemo').onclick = () => setDemo(false);
-function beep() { try { const c = new AudioContext(); [0, .25, .5].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g).connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + .15); }); } catch (e) { } }
-async function tick() {
-  const r = await api('clock');
-  if (!r.ok) return;
-  const c = S.clock = r.clock, hm = c.now_new_york.slice(11, 16);
-  $('#clock').replaceChildren(el('strong', {}, c.open ? 'US market open' : 'US market closed'), `${hm} New York`, el('br'), c.open ? `Closes ${mine(c.date, c.closes)} your time` : c.next_open ? `Opens ${new Date(c.next_open.slice(0, 10) + 'T12:00').toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short'})}, ${mine(c.next_open.slice(0, 10), c.next_open.slice(11, 16))} your time` : cap(c.reason));
-}
-async function checkAlerts() {
-  const r = await api('check_alerts');
-  if (r.ok) { r.check.rings.forEach(x => toast(x.message, true)); if (r.check.rings.length) beep(); }
-  return r;
-}
+async function tick() { const r = await api('market'); if (r.ok) { S.mk = r.market; clock(); } if (S.mk && S.mk.open) follow(); }
 let started = false;
 async function start() {
   if (started) return;
   started = true;
-  await refresh(); await tick(); draw();
-  setInterval(tick, 60000);
-  setInterval(() => { if (S.monitor && !S.demo && S.clock && S.clock.open && (S.st.alerts || []).length) checkAlerts(); }, 60000);
-  setInterval(() => { if (S.watch && !S.demo) checkEntry().then(r => { if (!r.ok) toast(r.error); }); }, 30000);
-  window.isReady = true;
+  const r = await api('state');
+  S.cfg = r.config; S.trades = r.trades; S.ver = r.version; document.documentElement.lang = lang();
+  if (!S.cfg.lang) { $('#ov').hidden = false; $('#ov').replaceChildren(el('div', {style: 'text-align:center;padding:30px'}, el('h2', {}, 'Choose your language'), el('h2', {lang: 'hi'}, 'अपनी भाषा चुनें'), el('h2', {lang: 'mr'}, 'तुमची भाषा निवडा'), el('div', {className: 'langs'}, LANGS.map(l => el('button', {className: 'b', lang: l, on: () => setLang(l)}, NAMES[l]))))); }
+  draw(); window.isReady = true;
+  await tick(); follow(); setInterval(tick, 60000);
 }
 if (window.pywebview && window.pywebview.api && window.pywebview.api.state) start(); else window.addEventListener('pywebviewready', start);
 
-/* CI walks the demo with these, in the real window. */
+/* CI uses the real app with these. */
 window.selftest = async step => {
-  const click = t => [...document.querySelectorAll('button')].find(b => b.textContent === t).click();
   const until = f => new Promise(r => { const i = setInterval(() => { if (f()) { clearInterval(i); r(); } }, 100); });
-  if (step === 'ready') await until(() => window.isReady);
-  if (step === 'demo') await setDemo(true);
-  if (step === 'entry') { click('Check entry'); await until(() => S.st.entry); }
-  if (step === 'plan') { click('Set stop and target'); await until(() => S.st.plan); }
-  if (step === 'odds') { click('Replay it 10,000 times'); await until(() => S.st.timemachine); }
-  if (step === 'size') { click('Size it and check my limits'); await until(() => S.size); }
+  if (step === 'ready') { await until(() => window.isReady); await setLang('en'); }
+  if (step === 'stock') { openStock('RELIANCE'); await until(() => S.st && S.co && S.news && S.ch && S.plan || S.err); }
+  if (step === 'scan') { S.page = 'ideas'; S.idx = 50; draw(); $('#go').click(); await until(() => S.scan && !S.scan.running); }
+  if (step === 'hi' || step === 'mr') { S.page = 'stock'; await setLang(step); await until(() => S.news); }
   window.selftestDone = step;
 };
 </script>

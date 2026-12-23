@@ -1,98 +1,38 @@
-"""Day Trader Desk: a Windows window around the day-trader-skill tools.
+"""Day Trader Desk for NSE stocks: the window, the saved trades and everything the page can ask for.
 
-Each button runs one of the original tools (vendor/) in its own process and shows its JSON.
-Nothing here talks to a broker: the app ends at a ticket that you place yourself.
-"""
+Nothing here talks to a broker: the app shows signals from fixed rules, and the user places orders himself."""
+import datetime
 import functools
 import json
 import os
 import re
-import runpy
-import subprocess
 import sys
-import tempfile
 import threading
+import time
+import uuid
 import webbrowser
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
-VERSION = "1.0.0"
-NAME = "Day Trader Desk"
+import engine
+from market import Data, Offline
+
+VERSION, NAME = "2.0.0", "Day Trader Desk"
 HERE = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-VENDOR = os.path.join(HERE, "vendor")
-DEMO = os.path.join(HERE, "demo")
-DEMO_NOW = "2026-10-19 10:15"
-TOOLS = {"scan", "news", "entry", "exit", "timemachine", "size", "check", "ticket", "alerts", "facts", "ptr"}
-SYMBOL = re.compile(r"^[A-Z]{1,5}([.-][A-Z])?$")
-
-# Big, heavily traded US stocks, so that a scan takes seconds instead of minutes.
-POPULAR = ("AAPL MSFT NVDA AMZN GOOGL META TSLA AVGO AMD NFLX JPM V MA BAC WFC GS MS C UNH JNJ LLY PFE MRK ABBV "
-           "XOM CVX COP KO PEP PG WMT COST HD LOW MCD SBUX NKE DIS CMCSA T VZ TMUS INTC QCOM MU TXN ORCL CRM ADBE "
-           "NOW IBM CSCO PLTR SNOW CRWD PANW NET DDOG SHOP UBER ABNB LYFT DASH PYPL COIN HOOD SOFI AFRM ROKU RBLX "
-           "BA CAT DE GE GM F RIVN LCID AAL DAL UAL CCL RCL MARA RIOT SMCI ARM TSM BABA PDD NIO DKNG MRNA GME AMC").split()
-
-NUMBERS = {  # setting: (lowest, highest)
-    "budget": (1, 1e9), "cash_buffer_pct": (0, 100), "max_position_pct": (1, 100), "max_order_usd": (1, 1e9),
-    "max_loss_per_trade_usd": (0.01, 1e9), "max_daily_loss_usd": (0.01, 1e9), "max_trades_per_day": (0, 1000),
-    "min_reward_risk": (0, 100)}
-TIMES = ("no_entries_before", "no_entries_after", "flat_by")
+DEFAULTS = {"lang": "", "mode": "swing", "capital": 100000, "risk_pct": 1, "max_open_risk_pct": 5, "max_position_pct": 25,
+            "max_trades": 5, "max_month_loss_pct": 6, "min_reward_risk": 1, "brokerage_delivery_pct": 0,
+            "brokerage_delivery_max": 20, "brokerage_intraday_pct": 0.03, "brokerage_intraday_max": 20, "dp_charge": 15.34, "practice": True}
+RANGES = {"capital": (1000, 1e10), "risk_pct": (0.1, 5), "max_open_risk_pct": (0.5, 25), "max_position_pct": (1, 100),
+          "max_trades": (1, 50), "max_month_loss_pct": (1, 50), "min_reward_risk": (0.5, 10),
+          "brokerage_delivery_pct": (0, 3), "brokerage_delivery_max": (0, 10000), "brokerage_intraday_pct": (0, 3),
+          "brokerage_intraday_max": (0, 10000), "dp_charge": (0, 200)}
 
 
 class Problem(Exception):
-    """Something to tell the user in plain words."""
-
-
-def run_tool(argv):
-    """The other side of Api._run: `app --tool NAME OUT ERR args...` runs one vendor script."""
-    name, out, err, args = argv[0], argv[1], argv[2], argv[3:]
-    if name not in TOOLS:
-        return 2
-    # Files instead of pipes: a Windows app without a console has no standard output.
-    sys.stdout = open(out, "w", encoding="utf-8", buffering=1)
-    sys.stderr = open(err, "w", encoding="utf-8", buffering=1)
-    sys.argv = [name + ".py"] + args
-    code = 0
-    try:
-        runpy.run_path(os.path.join(VENDOR, name + ".py"), run_name="__main__")
-    except SystemExit as e:
-        code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
-        if isinstance(e.code, str):
-            print(e.code, file=sys.stderr)
-    except Exception as e:  # shown to the user as the tool's error
-        print("%s.py: %s: %s" % (name, type(e).__name__, e), file=sys.stderr)
-        code = 1
-    sys.stdout.flush()
-    sys.stderr.flush()
-    return code
-
-
-def symbols(text, most=60):
-    out = []
-    for s in re.split(r"[\s,;]+", str(text or "").upper().strip()):
-        if not s:
-            continue
-        if not SYMBOL.match(s):
-            raise Problem('"%s" is not a US stock symbol. Use symbols like TSLA or BRK.B.' % s[:12])
-        s = s.replace("-", ".")
-        if s not in out:
-            out.append(s)
-    if len(out) > most:
-        raise Problem("That is %d symbols. Use up to %d at a time." % (len(out), most))
-    return out
-
-
-def price(value, what):
-    try:
-        p = float(str(value).replace(",", "").replace("$", "").strip())
-    except ValueError:
-        raise Problem("Type %s as a number, like 364.18." % what)
-    if not 0 < p < 1e7:
-        raise Problem("%s must be above zero." % what[0].upper() + what[1:])
-    return p
+    """Something to tell the user: a code that the page has words for in every language."""
 
 
 def data_root():
-    base = os.environ.get("DAYTRADER_DATA") or os.path.join(
-        os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "DayTraderDesk")
-    return base
+    return os.environ.get("DAYTRADER_DATA") or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "DayTraderDesk")
 
 
 def answers(method):
@@ -103,322 +43,322 @@ def answers(method):
             return dict({"ok": True}, **(method(self, *a) or {}))
         except Problem as e:
             return {"ok": False, "error": str(e)}
+        except Offline as e:
+            return {"ok": False, "error": e.code}
         except OSError as e:
-            return {"ok": False, "error": "Windows could not read or save a file: %s" % e}
+            return {"ok": False, "error": "file", "detail": str(e)}
+        except Exception as e:
+            return {"ok": False, "error": "bug", "detail": "%s: %s" % (type(e).__name__, e)}
     return safe
 
 
+def number(v, code="number"):
+    try:
+        x = float(re.sub(r"[,\s₹]", "", str(v)))
+    except ValueError:
+        raise Problem(code)
+    if not 0 < x < 1e12:
+        raise Problem(code)
+    return x
+
+
 class Api:
-    """Everything the page can call. Every method returns {"ok": true, ...} or {"ok": false, "error": "..."}."""
-
-    def __init__(self, root=None):
+    def __init__(self, root=None, data=None):
         self._root = root or data_root()
-        self._demo = False
-        self._jobs = {}
-        self._lock = threading.Lock()
-        self._window = None
+        os.makedirs(self._root, exist_ok=True)
+        self._data = data or Data(os.path.join(self._root, "cache"))
+        self._lock, self._window = threading.RLock(), None
+        self._cfg = dict(DEFAULTS, **{k: v for k, v in (self._load("settings.json") or {}).items() if k in DEFAULTS})
+        self._trades = self._load("trades.json") or []
+        with open(os.path.join(HERE, "data", "symbols.json"), encoding="utf-8") as fh:
+            self._symbols = {r[0]: r for r in json.load(fh)["rows"]}
+        self._scan = {"running": False}
 
-    # ------------------------------------------------------------ files and tools
+    # ------------------------------------------------------------ files
 
-    def _home(self):
-        """The real desk and the demo never share files."""
-        d = os.path.join(self._root, "demo" if self._demo else "desk")
-        os.makedirs(os.path.join(d, "trader", "state"), exist_ok=True)
-        cfg = os.path.join(d, "trader", "config.json")
-        if not os.path.exists(cfg):
-            with open(os.path.join(VENDOR, "config.example.json"), encoding="utf-8") as fh:
-                c = json.load(fh)
-            c["sec_user_agent"] = ""
-            self._save(cfg, c)
-        return d
-
-    @staticmethod
-    def _save(path, doc):
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(doc, fh, indent=2)
-        os.replace(tmp, path)
-
-    def _file(self, name):
-        try:
-            with open(os.path.join(self._home(), "trader", name), encoding="utf-8") as fh:
-                return json.load(fh)
-        except (OSError, ValueError):
-            return None
-
-    def _forget(self, *names):
-        for n in names:
+    def _load(self, name):
+        for n in (name, name + ".bak"):
             try:
-                os.remove(os.path.join(self._home(), "trader", n))
-            except OSError:
-                pass
+                with open(os.path.join(self._root, n), encoding="utf-8") as fh:
+                    return json.load(fh)
+            except (OSError, ValueError):
+                continue
+        return None
 
-    def _run(self, tool, *args, **kw):
-        """Runs one tool. Returns (exit code, output, error text)."""
-        job = kw.get("job", tool)
-        args = [str(a) for a in args]
-        if self._demo and tool != "ptr":
-            if kw.get("clock", True) and "--now" not in args:
-                args += ["--now", DEMO_NOW]
-        elif not self._demo and "--now" in args:
-            raise Problem("The clock can only be set in the demo.")
-        me = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(__file__)]
-        with tempfile.TemporaryDirectory(prefix="daytrader-") as tmp:
-            out, err = os.path.join(tmp, "out"), os.path.join(tmp, "err")
-            env = dict(os.environ, PYTHONUTF8="1")
-            p = subprocess.Popen(me + ["--tool", tool, out, err] + args, cwd=self._home(), env=env,
-                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-            with self._lock:
-                self._jobs[job] = (p, err)
-            try:
-                p.wait(timeout=kw.get("timeout", 180))
-            except subprocess.TimeoutExpired:
-                p.kill()
-                p.wait()
-                raise Problem("This took too long and was stopped. Check the internet connection and try again.")
-            finally:
-                with self._lock:
-                    stopped = job not in self._jobs
-                    self._jobs.pop(job, None)
-            if stopped:
-                raise Problem("Stopped.")
-            return p.returncode, self._text(out), self._text(err)
+    def _save(self, name, doc):
+        path = os.path.join(self._root, name)
+        with self._lock:
+            with open(path + ".tmp", "w", encoding="utf-8") as fh:
+                json.dump(doc, fh, indent=1, ensure_ascii=False)
+            if os.path.exists(path):
+                os.replace(path, path + ".bak")
+            os.replace(path + ".tmp", path)
 
-    @staticmethod
-    def _text(path):
-        try:
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                return fh.read()
-        except OSError:
-            return ""
-
-    @staticmethod
-    def _plain(err):
-        """The last error line, without the script's name in front."""
-        lines = [ln.strip() for ln in err.splitlines() if ln.strip() and not ln.startswith("usage:")]
-        text = re.sub(r"^\w+\.py: (error: )?", "", lines[-1]) if lines else ""
-        if re.search(r"getaddrinfo|Name or service|urlopen|timed out|unreachable|refused|Tunnel", text):
-            return "Could not reach the data source. Check the internet connection and try again."
-        if "429" in text:
-            return "The free data source is busy (too many requests). Wait a minute and try again."
-        return text[:1].upper() + text[1:] if text else "The tool stopped without saying why. Try again."
-
-    def _json(self, tool, *args, **kw):
-        """Runs a tool with --json. An exit code of 1 often only means "not yet", so the output decides."""
-        _, out, err = self._run(tool, *(args + ("--json",)), **kw)
-        try:
-            return json.loads(out)
-        except ValueError:
-            raise Problem(self._plain(err or out))
-
-    def _offline(self, name):
-        return ["--offline", os.path.join(DEMO, name)] if self._demo else []
-
-    # ------------------------------------------------------------ what the page calls
+    # ------------------------------------------------------------ settings
 
     def state(self):
-        plan = self._file("plan.json")
-        return {"version": VERSION, "demo": self._demo, "config": self._file("config.json"),
-                "watchlist": self._file("watchlist.json"), "entry": self._file("check.json"), "plan": plan,
-                "timemachine": self._file("timemachine.json"), "alerts": (self._file("alerts.json") or {}).get("rules", []),
-                "folder": os.path.join(self._home(), "trader")}
+        return {"version": VERSION, "config": self._cfg, "trades": self._trades, "folder": self._root}
 
-    def demo(self, on):
-        self._demo = bool(on)
-        if self._demo:  # Always starts fresh.
-            d = os.path.join(self._home(), "trader")
-            for root, _, files in os.walk(d):
-                for f in files:
-                    os.remove(os.path.join(root, f))
-        return self.state()
+    def save_config(self, new):
+        c = dict(self._cfg)
+        for k, (lo, hi) in RANGES.items():
+            if k in new:
+                try:
+                    v = float(re.sub(r"[,\s₹%]", "", str(new[k])))
+                except ValueError:
+                    raise Problem("range:%s:%g:%g" % (k, lo, hi))
+                if not lo <= v <= hi:
+                    raise Problem("range:%s:%g:%g" % (k, lo, hi))
+                c[k] = int(v) if v == int(v) else v
+        if new.get("lang") in ("en", "hi", "mr"):
+            c["lang"] = new["lang"]
+        if new.get("mode") in ("swing", "intraday"):
+            c["mode"] = new["mode"]
+        if "practice" in new:
+            c["practice"] = bool(new["practice"])
+        self._cfg = c
+        self._save("settings.json", c)
+        return {"config": c}
 
-    def clock(self):
-        return {"clock": self._json("alerts", "clock", job="clock")}
+    # ------------------------------------------------------------ stocks
 
-    def stop(self, job):
+    def _info(self, sym):
+        r = self._symbols.get(sym)
+        if not r:
+            raise Problem("unknown")
+        return {"symbol": r[0], "name": r[1], "series": r[2], "sector": r[3], "index": r[4]}
+
+    def search(self, text):
+        q = " ".join(str(text or "").upper().split())
+        if not q:
+            return {"hits": []}
+        hits = []
+        for s, name, _, _, idx in self._symbols.values():
+            n = name.upper()
+            rank = 0 if s == q else 1 if s.startswith(q) else 2 if n.startswith(q) else 3 if " " + q in n else 4 if q in s or q in n else None
+            if rank is not None:
+                hits.append((rank, idx or 9999, len(s), s, name))
+        return {"hits": [{"symbol": h[3], "name": h[4]} for h in sorted(hits)[:8]]}
+
+    def market(self):
+        return {"market": self._data.market()}
+
+    def _judge(self, sym, mode, market_up, quick=False):
+        info = self._info(sym)
+        intraday = mode == "intraday"
+        bars, meta = (self._data.five_minutes if intraday else self._data.daily)(sym)
+        if len(bars) < 30:
+            raise Problem("unknown")
+        x = (engine.Intraday if intraday else engine.Swing)(bars)
+        if quick:  # In a scan, today's price is fetched only for stocks that have a signal.
+            back = 3 if intraday else 1
+            if not any(x.signal(k, i) for k in (engine.INTRADAY if intraday else engine.SWING)
+                       for i in range(len(bars) - back, len(bars))):
+                return None
+        try:
+            quote = self._data.quote(sym)
+        except Offline:
+            quote = {"price": bars.c[-1], "prev": bars.c[-2], "change": bars.c[-1] - bars.c[-2],
+                     "pct": (bars.c[-1] / bars.c[-2] - 1) * 100, "time": bars.t[-1]}
+        d = engine.decide(x, quote["price"], self._cfg, market_up, None if intraday else self._data.results_in(sym),
+                          intraday and info["series"] != "EQ")
+        today = self._data.now().date()
+        if intraday and bars.day(len(bars) - 1) != today:
+            d["verdict"], d["best"] = "wait", None
+            d["why"] = [w for w in d["why"] if not w["code"].startswith("sig_")] + [{"good": None, "code": "closed_intraday"}]
+        d.update(mode=mode, quote=quote, as_of=bars.day(len(bars) - 1).isoformat(), **info)
+        if not intraday:
+            c = bars.c
+            d["returns"] = {k: (quote["price"] / c[-n] - 1) * 100 if len(c) >= n else None
+                            for k, n in (("1m", 21), ("6m", 126), ("1y", 250), ("5y", 1240))}
+            d["rsi"], d["s50"], d["s200"] = x.r14[-1], x.s50[-1], x.s200[-1]
+        d["avg_volume"] = sum(bars.v[-20:]) / 20 if not intraday else sum(bars.v[-1500:]) / 20
+        if d["best"]:
+            b = d["best"]
+            d["plan"] = engine.size(quote["price"], b["stop"], b["target"], intraday, self._cfg, self._book(intraday=intraday), d["avg_volume"])
+        return d
+
+    def stock(self, sym, mode):
+        return {"stock": self._judge(str(sym).upper(), "intraday" if mode == "intraday" else "swing", self._data.market()["up"])}
+
+    def company(self, sym):
+        self._info(sym)
+        return {"company": self._data.company(sym)}
+
+    def news(self, sym, lang):
+        name = re.sub(r"\b(Limited|Ltd\.?|\(India\)|India)\b", "", self._info(sym)["name"]).strip(" .")
+        try:
+            return {"news": self._data.news(name, lang if lang in ("en", "hi", "mr") else "en")}
+        except FileNotFoundError:
+            return {"news": []}
+
+    def chart(self, sym, rng):
+        self._info(sym)
+        b = self._data.chart(sym, rng)
+        n = len(b)
+        s50, s200 = (engine.sma(b.c, 50), engine.sma(b.c, 200)) if rng != "1d" else ([None] * n, [None] * n)
+        k = {"1m": 22, "6m": 126, "1y": 250, "5y": 1240}.get(rng, n)
+        step = 5 if rng == "5y" else 1
+        idx = list(range(max(0, n - k), n))[::-1][::step][::-1]
+        r = lambda v: None if v is None else round(v, 2)
+        return {"points": [[b.t[i], r(b.c[i]), b.v[i], r(s50[i]), r(s200[i])] for i in idx]}
+
+    # ------------------------------------------------------------ finding stocks
+
+    def scan(self, index, mode):
+        index = int(index)
+        if index not in (50, 100, 200, 500):
+            raise Problem("bug")
         with self._lock:
-            p = self._jobs.pop(job, None)
-        if p:
-            p[0].kill()
+            if self._scan.get("running"):
+                raise Problem("scan_running")
+            job = self._scan = {"running": True, "stop": False, "done": 0, "total": 0, "found": [], "failed": 0,
+                                "index": index, "mode": "intraday" if mode == "intraday" else "swing", "error": None}
+        threading.Thread(target=self._scan_all, args=(job,), daemon=True).start()
 
-    def progress(self, job):
-        with self._lock:
-            p = self._jobs.get(job)
-        lines = self._text(p[1]).strip().splitlines() if p else []
-        return {"text": lines[-1][:160] if lines else ""}
+    def _scan_all(self, job):
+        try:
+            syms = [s for s, r in self._symbols.items() if r[4] and r[4] <= job["index"]]
+            job["total"], up = len(syms), self._data.market()["up"]
+            with ThreadPoolExecutor(6) as pool:
+                todo = {pool.submit(self._judge, s, job["mode"], up, True): s for s in syms}
+                for f in as_completed(todo):
+                    if job["stop"]:
+                        for g in todo:
+                            g.cancel()
+                        break
+                    job["done"] += 1
+                    try:
+                        d = f.result()
+                    except Exception:
+                        job["failed"] += 1
+                        continue
+                    if d and d["best"]:
+                        job["found"].append(d)
+            if job["failed"] == job["total"]:
+                job["error"] = "net"
+        except Exception as e:
+            job["error"] = "bug"
+            job["detail"] = repr(e)
+        order = {"buy": 0, "wait": 1, "avoid": 2}
+        job["found"].sort(key=lambda d: (order[d["verdict"]], -(d["best"]["avg_r"] or -9)))
+        job["at"] = self._data.now().strftime("%H:%M")
+        job["running"] = False
 
-    def scan(self, mode, which, text):
-        if mode not in ("orb", "daily"):
-            raise Problem("Unknown scan.")
-        args = [mode]
-        if self._demo:
-            args += self._offline("wall5m-2026-10-19.json.gz" if mode == "orb" else "daily-spark-2026-10-19.json")
-            args += ["--min-price", 0, "--min-volume", 0]
-            if mode == "daily":
-                args += ["--now", "2026-10-20 08:00"]
-        elif which == "all":
-            if not os.path.exists(os.path.join(self._home(), "trader", "universe.txt")):
-                self._json("scan", "universe", job="scan")
-        else:
-            syms = POPULAR if which == "popular" else symbols(text, 200)
-            if not syms:
-                raise Problem("Type at least one symbol to scan.")
-            args += ["--symbols", ",".join(syms)]
-        return {"scan": self._json("scan", *args, timeout=1800)}
+    def scan_status(self):
+        j = self._scan
+        return {"scan": {k: v for k, v in j.items() if k != "found" or not j["running"]}}
 
-    def entry(self, symbol, setup, level, interval):
-        s = symbols(symbol, 1)
-        if not s:
-            raise Problem("Type a stock symbol, like TSLA.")
-        if self._demo and s[0] != "TSLA":
-            raise Problem("The demo has saved prices for TSLA only. Leave the demo to check %s." % s[0])
-        args = ["check", s[0], "--interval", "1m" if interval == "1m" and not self._demo else "5m"]
-        if setup == "level":
-            args += ["--setup", "level", "--level", price(level, "the price to close above")]
-        r = self._json("entry", *(args + ["--write"] + self._offline("entry-TSLA.json")))
-        old = self._file("plan.json")
-        if r.get("status") != "triggered" or not old or old.get("symbol") != r.get("symbol") \
-                or old.get("date") != r.get("date") or old.get("entry") != (r.get("trigger") or {}).get("price"):
-            self._forget("plan.json", "timemachine.json", "orders.json", "state/risk.json")
-        # check.json is the page's copy. The tool writes its own entry.json, and only on a trigger.
-        if r.get("status") != "triggered":
-            self._forget("entry.json")
-        self._save(os.path.join(self._home(), "trader", "check.json"), r)
-        return {"entry": r}
+    def stop_scan(self):
+        self._scan["stop"] = True
 
-    def plan(self, stop, stop_value, target, target_value, entry_price):
-        """Sets stop and target, from the trigger or, with entry_price, ahead of it."""
-        args = ["plan"]
-        e = self._file("check.json")
-        if not e:
-            raise Problem("Check an entry first, in step 1.")
-        rng = e.get("opening_range") or {}
-        if entry_price in (None, "") and e.get("status") != "triggered":
-            raise Problem("There is no entry yet. Wait for it, or type a price to plan ahead.")
-        if entry_price not in (None, ""):
-            args += ["--symbol", e["symbol"], "--date", e["date"], "--entry", price(entry_price, "the entry price")]
-            if e.get("setup") == "orb" and rng.get("complete"):
-                args += ["--setup", "orb", "--or-high", rng["high"], "--or-low", rng["low"],
-                         "--or-minutes", rng.get("minutes", 15)]
-            else:
-                args += ["--setup", "level"]
-        stops = {"or-mid": "or-mid", "or-low": "or-low"}
-        if stop in ("price", "pct", "atr"):
-            stops[stop] = "%s:%s" % (stop, price(stop_value, "the stop"))
-        if stop not in stops:
-            raise Problem("Choose a stop.")
-        args += ["--stop", stops[stop]]
-        if target == "price":
-            args += ["--target", "price:%s" % price(target_value, "the target")]
-        elif re.match(r"^\d(\.\d)?R$", str(target)):
-            args += ["--target", target]
-        else:
-            raise Problem("Choose a target.")
-        if stop == "atr":
-            args += self._offline("entry-TSLA.json")
-        r = self._json("exit", *(args + ["--write"]))
-        self._forget("timemachine.json", "orders.json", "state/risk.json")
-        return {"plan": r}
+    # ------------------------------------------------------------ profit and risk
 
-    def _need_plan(self):
-        p = self._file("plan.json")
-        if not p:
-            raise Problem("Set a stop and target first, in step 2.")
-        return p
+    def _book(self, practice=None, intraday=False):
+        """What the open trades already use, and this month's losses. Practice and real money are kept apart."""
+        practice = self._cfg["practice"] if practice is None else practice
+        mine = [t for t in self._trades if t["practice"] == practice]
+        live = [t for t in mine if not t.get("closed")]
+        month = self._data.now().strftime("%Y-%m")
+        done = sum(t["net"] for t in mine if t.get("closed", "").startswith(month))
+        return {"risk": sum(max((t["entry"] - t["stop"]) * t["qty"], 0) for t in live),
+                "invested": sum(t["entry"] * t["qty"] for t in live), "count": len(live), "month_loss": max(-done, 0)}
 
-    def odds(self):
-        if not self._need_plan().get("entry_time"):
-            raise Problem("The replay starts at the time you got in, so it needs a real entry. You can still size the trade.")
-        return {"odds": self._json("timemachine", "run", "--write", *self._offline("TSLA-60d5m.json.gz"))}
+    def plan(self, sym, mode, entry, stop, target, practice, qty):
+        """Shares, profit and loss for prices the user can change."""
+        intraday = mode == "intraday"
+        e, s, t = number(entry), number(stop), number(target)
+        try:
+            b, _ = self._data.daily(sym)
+            vol = sum(b.v[-20:]) / 20
+        except Offline:
+            vol = None
+        p = engine.size(e, s, t, intraday, self._cfg, self._book(bool(practice)), vol)
+        p["suggested"] = p["qty"]
+        if qty not in (None, "") and "levels" not in p["blocks"]:
+            q = int(number(qty, "qty"))
+            p.update(engine.outcome(e, s, t, q, intraday, self._cfg), qty=q)
+            if q <= p["suggested"]:
+                p["blocks"] = [x for x in p["blocks"] if x != "too_small"]
+        return {"plan": p}
 
-    def size(self):
-        """Budget, then the risk check, then the ticket: one press, three tools."""
-        self._need_plan()
-        self._forget("orders.json", "state/risk.json")
-        s = self._json("size", "--write")
-        out = {"size": s, "risk": None, "ticket": None}
-        if not (s.get("sizing") or {}).get("refusal") and s.get("orders"):
-            out["risk"] = self._json("check")
-            out["ticket"] = self._json("ticket", "show")
-        return out
+    def add_trade(self, sym, mode, entry, stop, target, qty, practice, rule):
+        info, e, s, t = self._info(sym), number(entry), number(stop), number(target)
+        q = int(number(qty, "qty"))
+        if not (s < e < t) or q < 1:
+            raise Problem("levels")
+        key = rule if rule in engine.SWING or rule in engine.INTRADAY else None
+        self._trades.append({"id": uuid.uuid4().hex[:10], "symbol": info["symbol"], "name": info["name"],
+                             "mode": "intraday" if mode == "intraday" else "swing", "rule": key, "entry": e, "stop": s,
+                             "first_stop": s, "target": t, "qty": q, "practice": bool(practice), "rang": [],
+                             "opened": self._data.now().strftime("%Y-%m-%d %H:%M")})
+        self._save("trades.json", self._trades)
+        return {"trades": self._trades}
 
-    def placed(self, reply, filled):
-        """Records an order the user placed at their own broker, so that the daily limits count it."""
-        code, out, err = self._run("ticket", "approve", "--index", 1, "--reply", str(reply or ""))
-        if code:
-            raise Problem(self._plain(err or out))
-        args = ["result", "--index", 1, "--status", "placed", "--note", "placed by hand at the broker"]
-        if filled not in (None, ""):
-            args += ["--filled-price", price(filled, "the filled price"),
-                     "--filled-qty", (self._file("orders.json") or {}).get("orders", [{}])[0].get("qty", "")]
-        code, out, err = self._run("ticket", *args)
-        if code:
-            raise Problem(self._plain(err or out))
-        self._run("alerts", "add", "--from-plan", clock=False)
-        return {"alerts": (self._file("alerts.json") or {}).get("rules", [])}
+    def _trade(self, tid):
+        for t in self._trades:
+            if t["id"] == tid:
+                return t
+        raise Problem("bug")
 
-    def new_trade(self):
-        self._forget("check.json", "entry.json", "plan.json", "timemachine.json", "orders.json", "state/risk.json")
+    def close_trade(self, tid, price):
+        t, p = self._trade(tid), number(price)
+        cost = engine.charges(t["entry"], p, t["qty"], t["mode"] == "intraday", self._cfg)
+        t.update(exit=p, charges=round(cost, 2), net=round((p - t["entry"]) * t["qty"] - cost, 2),
+                 closed=self._data.now().strftime("%Y-%m-%d %H:%M"))
+        self._save("trades.json", self._trades)
+        return {"trades": self._trades}
 
-    def news(self, tickers, hours):
-        t = ["TSLA", "AAPL", "KO"] if self._demo else symbols(tickers, 20)
-        if not t:
-            raise Problem("Type at least one symbol.")
-        args = ["--tickers"] + t + ["--all", "--dry-run", "--hours", int(price(hours or 48, "the hours"))]
-        if self._demo:
-            args += ["--user-agent", "Demo demo@example.com", "--now", "2026-10-19T14:15:00Z"]
-        elif not (self._file("config.json") or {}).get("sec_user_agent"):
-            args += ["--no-sec"]
-        return {"news": self._json("news", *(args + self._offline("news")))}
+    def raise_stop(self, tid, price):
+        """A stop only ever moves up: moving it down is how small losses become big ones."""
+        t, p = self._trade(tid), number(price)
+        if p <= t["stop"]:
+            raise Problem("stop_down")
+        t["stop"], t["rang"] = p, [r for r in t["rang"] if r != "stop"]
+        self._save("trades.json", self._trades)
+        return {"trades": self._trades}
 
-    def alerts(self):
-        return {"alerts": (self._file("alerts.json") or {}).get("rules", []),
-                "rang": self._file("state/alerts.json") or {}}
+    def delete_trade(self, tid):
+        self._trades = [t for t in self._trades if t["id"] != tid]
+        self._save("trades.json", self._trades)
+        return {"trades": self._trades}
 
-    def add_alert(self, kind, symbol, value, label):
-        args = ["add"]
-        if kind == "bell":
-            args += ["--opening-bell"]
-        elif kind == "time":
-            if not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", str(value)):
-                raise Problem("Type the New York time like 15:55.")
-            args += ["--at", value, "--label", (label or "time alert")[:60]]
-        else:
-            s = symbols(symbol, 1)
-            if not s:
-                raise Problem("Type a stock symbol, like TSLA.")
-            if kind not in ("above", "below", "pct"):
-                raise Problem("Choose what to watch.")
-            args += ["--symbol", s[0], "--" + kind, price(value, "the percent" if kind == "pct" else "the price")]
-        code, out, err = self._run("alerts", *args, clock=False)
-        if code:
-            raise Problem(self._plain(err or out))
-        return self.alerts()
-
-    def remove_alert(self, rule_id):
-        doc = self._file("alerts.json") or {"rules": []}
-        doc["rules"] = [r for r in doc.get("rules", []) if r.get("id") != rule_id]
-        self._save(os.path.join(self._home(), "trader", "alerts.json"), doc)
-        return self.alerts()
-
-    def reset_alert(self, rule_id):
-        self._run("alerts", "reset", str(rule_id), clock=False)
-        return self.alerts()
-
-    def check_alerts(self):
-        if not (self._file("alerts.json") or {}).get("rules"):
-            return {"check": {"rings": [], "errors": [], "quotes": {}}}
-        args = ["check"] + (["--now", "2026-10-19 15:55"] if self._demo else []) + self._offline("alerts")
-        r = self._json("alerts", *args, job="check_alerts")
-        for x in r.get("rings", []):  # The tools speak to Claude's command line; this app has none.
-            x["message"] = re.sub(r"close it: trader-broker .*$", "close it at your broker.", x.get("message", ""))
-        if r.get("rings"):
+    def follow(self):
+        """Prices, profit so far and news for every open trade. Each event is told once."""
+        now, live, events, failed = self._data.now(), [], [], 0
+        for t in [x for x in self._trades if not x.get("closed")]:
+            try:
+                q = self._data.quote(t["symbol"])
+            except Offline:
+                failed += 1
+                continue
+            p = q["price"]
+            net = (p - t["entry"]) * t["qty"] - engine.charges(t["entry"], p, t["qty"], t["mode"] == "intraday", self._cfg)
+            r = (p - t["entry"]) / (t["entry"] - t["first_stop"])
+            opened = datetime.datetime.strptime(t["opened"][:10], "%Y-%m-%d").date()
+            days = sum((opened + datetime.timedelta(n)).weekday() < 5 for n in range(1, (now.date() - opened).days + 1))
+            hit = []
+            if p <= t["stop"]:
+                hit.append("stop")
+            elif p >= t["target"]:
+                hit.append("target")
+            elif r >= 1 and t["stop"] < t["entry"]:
+                hit.append("lock")  # one risk in profit: time to move the stop up to the entry
+            if t["mode"] == "intraday" and (now.time() >= engine.SQUARE_OFF or days >= 1):
+                hit.append("time")
+            elif t["mode"] == "swing" and t["rule"] and days >= engine.SWING[t["rule"]][2]:
+                hit.append("time")
+            fresh = [h for h in hit if h not in t["rang"]]
+            if fresh:
+                t["rang"] += fresh
+                events += [{"kind": h, "symbol": t["symbol"], "price": p, "id": t["id"]} for h in fresh]
+            live.append({"id": t["id"], "price": p, "net": net, "r": r, "days": days, "hit": hit})
+        if events:
+            self._save("trades.json", self._trades)
             self._attention()
-        return {"check": r}
+        return {"live": live, "events": events, "failed": failed}
 
     def _attention(self):
-        """Brings the window back and flashes it in the taskbar."""
         if self._window:
             try:
                 self._window.restore()
@@ -429,68 +369,15 @@ class Api:
             import winsound
             winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
 
-    def facts(self, tickers):
-        t = ["AAPL"] if self._demo else symbols(tickers, 5)
-        if not t:
-            raise Problem("Type a symbol, like AAPL.")
-        args = t + ["--quarters", 6]
-        if self._demo:
-            args += ["--user-agent", "Demo demo@example.com"]
-        elif not (self._file("config.json") or {}).get("sec_user_agent"):
-            raise Problem("The SEC asks every reader for a name and email. Add yours in Settings, then try again.")
-        return {"facts": self._json("facts", *(args + self._offline("analyst")), clock=False)}
-
-    def congress(self, member, since):
-        args = ["index", "--limit", 60]
-        if member:
-            args += ["--member", str(member).strip()[:40]]
-        if since:
-            if not re.match(r"^\d{4}-\d\d-\d\d$", since):
-                raise Problem("Type the date like 2026-10-01.")
-            args += ["--since", since, "--year", since[:4]]
-        if self._demo:
-            args = [a for a in args] + ([] if since else ["--year", 2026])
-        rows = self._json("ptr", *(args + self._offline("2026FD.zip")))
-        rows.sort(key=lambda r: r.get("filed") or "", reverse=True)
-        return {"filings": rows}
-
-    def save_config(self, new):
-        c = self._file("config.json") or {}
-        for k, (lo, hi) in NUMBERS.items():
-            if k in new:
-                try:
-                    v = float(new[k])
-                except (TypeError, ValueError):
-                    raise Problem("%s must be a number." % k.replace("_", " ").replace("usd", "(USD)").capitalize())
-                if not lo <= v <= hi:
-                    raise Problem("%s must be between %g and %g." % (
-                        k.replace("_", " ").replace("usd", "(USD)").capitalize(), lo, hi))
-                c[k] = int(v) if v == int(v) else v
-        for k in TIMES:
-            if k in new:
-                if not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", str(new[k])):
-                    raise Problem("Type times like 09:45.")
-                c[k] = new[k]
-        if "blocked" in new:
-            c["blocked"] = symbols(new["blocked"], 200)
-        if "pdt_guard" in new:
-            c["pdt_guard"] = bool(new["pdt_guard"])
-        if "sec_user_agent" in new:
-            ua = " ".join(str(new["sec_user_agent"]).split())[:120]
-            if ua and not re.match(r"^.+ [^@\s]+@[^@\s]+\.[^@\s]+$", ua):
-                raise Problem("For the SEC, type a name and an email, like: Asha Rao asha@example.com")
-            c["sec_user_agent"] = ua
-        self._save(os.path.join(self._home(), "trader", "config.json"), c)
-        self._forget("orders.json", "state/risk.json")
-        return {"config": c}
+    # ------------------------------------------------------------ outside
 
     def link(self, url):
-        if re.match(r"^https://[^\s\"'<>]+$", str(url)):
+        if re.match(r"^https?://[^\s\"'<>]+$", str(url)):
             webbrowser.open(url)
 
     def open_folder(self):
         if sys.platform == "win32":
-            os.startfile(os.path.join(self._home(), "trader"))
+            os.startfile(self._root)
 
 
 for _name, _f in list(vars(Api).items()):  # every method the page can see
@@ -499,39 +386,34 @@ for _name, _f in list(vars(Api).items()):  # every method the page can see
 
 
 def selftest(window, api, path):
-    """CI: walks the demo in the real window and writes down what it shows."""
-    result = {"ok": False}
+    """CI: uses the installed app on live data in the real window, in all three languages."""
+    out = {"ok": False}
     try:
         window.events.loaded.wait(60)
-        for step in ("ready", "demo", "entry", "plan", "odds", "size"):
+        for step in ("ready", "stock", "scan", "hi", "mr"):
             window.evaluate_js("window.selftest && selftest(%s)" % json.dumps(step))
-            import time
-            end = time.time() + 60
-            while time.time() < end:
+            end, r = time.time() + 150, ""
+            while time.time() < end and not r:
+                time.sleep(0.4)
                 r = window.evaluate_js("window.selftestDone === %s ? document.body.innerText : ''" % json.dumps(step))
-                if r:
-                    break
-                time.sleep(0.3)
-            else:
+            out[step] = r[:4000]
+            if not r:
                 raise RuntimeError("step %s never finished" % step)
-            result[step] = r[:3000]
-        result["ok"] = "PASS" in r and "BUY 8 TSLA" in r
-        time.sleep(8)  # Time for CI to take a picture.
+            time.sleep(4)  # Time for CI to take a picture.
+        out["ok"] = True
     except Exception as e:
-        result["error"] = repr(e)
-        result["page"] = window.evaluate_js("JSON.stringify([!!window.pywebview, Object.keys((window.pywebview||{}).api||{}), window.isReady, document.body.innerText.slice(0,500)])")
+        out["error"] = repr(e)
+        out["page"] = window.evaluate_js("document.body.innerText.slice(0,1500)")
     with open(path, "w", encoding="utf-8") as fh:
-        json.dump(result, fh, indent=1)
+        json.dump(out, fh, indent=1, ensure_ascii=False)
     window.destroy()
 
 
 def main():
-    if len(sys.argv) > 4 and sys.argv[1] == "--tool":
-        sys.exit(run_tool(sys.argv[2:]))
     import webview
     api = Api()
-    window = webview.create_window(NAME, os.path.join(HERE, "ui", "index.html"), js_api=api, width=1240, height=860,
-                                   min_size=(900, 640), background_color="#f3f5f7")
+    window = webview.create_window(NAME, os.path.join(HERE, "ui", "index.html"), js_api=api, width=1280, height=880,
+                                   min_size=(940, 640), background_color="#f3f5f7")
     api._window = window
     args = (window, api, sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == "--selftest" else None
     try:

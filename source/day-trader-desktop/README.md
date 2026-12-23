@@ -1,13 +1,18 @@
 # Day Trader Desk
 
-A Windows desktop app around [day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) (MIT): plan a US-stock
-day trade step by step (entry, exit, odds, size and limits, ticket), scan for setups, read news and filings, and get alerts.
-It never sends an order; it ends at a ticket you place yourself. Not financial advice.
+A Windows desktop app for NSE shares in English, Hindi and Marathi. It runs fixed strategies on every stock, tests them on
+that stock's own past, and answers buy signal, wait or do not buy, with reasons, share count, profit and loss after
+charges, and alerts. It never places orders. Signals come from rules and are not financial advice.
 
-- `app.py` – the window and the engine. Each button runs one tool from `vendor/` in its own process
-- `vendor/` – the original tools, unchanged · `demo/` – their saved sample data · `ui/index.html` – the screen
+Version 1 was a window around [day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) (MIT, Jake Schincariol)
+for US stocks; version 2 keeps its idea of a trade checklist with a new engine for India.
+
+- `engine.py` – indicators, strategies, past results, the verdict, charges and position size. No network
+- `market.py` – prices and company facts (Yahoo Finance, unofficial), news (Google News, personal non-commercial use only)
+- `app.py` – the window, saved trades, stock search · `ui/` – the page and all wording (`lang.js`)
+- `data/symbols.json` – NSE equity list and Nifty index members of 23 December 2026
 - The user's files live in `%LOCALAPPDATA%\DayTraderDesk`
 
-Run from source: `pip install pywebview`, then `python app.py`. Test: `python tests/test_ui.py out` (needs Playwright).
-`.github/workflows/day-trader-desktop.yml` builds the installer on Windows, installs it, walks the demo in the real window
-and pushes the installer, logs and a screenshot to the `ci-day-trader-desktop` branch.
+Run from source: `pip install pywebview`, then `python app.py`. Test: `python tests/test_app.py out` (needs Playwright);
+without `out` it tests only the sums. `tests/live.py` tries the real sources. `.github/workflows/day-trader-desktop.yml`
+builds the installer on Windows and uses the installed app on live data; results go to `ci-day-trader-desktop`.

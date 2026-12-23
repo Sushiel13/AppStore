@@ -1,0 +1,51 @@
+== since 2017
+any day in an uptrend, market up   n= 17367 win=39.6% avgR=+0.069 (se 0.011) avg%=+0.58 bars=17
+every signal                       n= 62789 win=44.1% avgR=+0.048 (se 0.005) avg%=+0.39 bars=10
+app's BUY: proven + market up      n= 17716 win=45.0% avgR=+0.066 (se 0.009) avg%=+0.55 bars=9
+not proven, market up              n= 34950 win=44.0% avgR=+0.053 (se 0.007) avg%=+0.41 bars=10
+market down                        n= 10123 win=42.6% avgR=-0.004 (se 0.012) avg%=+0.07 bars=10
+  breakout all, market up          n=  8663 win=38.9% avgR=+0.075 (se 0.015) avg%=+0.58 bars=14
+  breakout BUY                     n=  2472 win=40.3% avgR=+0.119 (se 0.029) avg%=+0.94 bars=13
+  pullback all, market up          n= 20151 win=40.0% avgR=+0.055 (se 0.010) avg%=+0.33 bars=9
+  pullback BUY                     n=  7949 win=40.0% avgR=+0.060 (se 0.015) avg%=+0.39 bars=9
+  supertrend all, market up        n=  5039 win=38.4% avgR=+0.063 (se 0.020) avg%=+0.46 bars=16
+  supertrend BUY                   n=   832 win=35.6% avgR=-0.034 (se 0.048) avg%=-0.05 bars=15
+  dip all, market up               n= 18813 win=53.1% avgR=+0.051 (se 0.006) avg%=+0.53 bars=7
+  dip BUY                          n=  6463 win=54.3% avgR=+0.065 (se 0.010) avg%=+0.69 bars=7
+== since 2020
+any day in an uptrend, market up   n= 14376 win=40.6% avgR=+0.105 (se 0.012) avg%=+0.85 bars=17
+every signal                       n= 54535 win=44.7% avgR=+0.065 (se 0.005) avg%=+0.52 bars=10
+app's BUY: proven + market up      n= 17153 win=45.2% avgR=+0.071 (se 0.009) avg%=+0.59 bars=9
+not proven, market up              n= 28330 win=45.5% avgR=+0.090 (se 0.007) avg%=+0.67 bars=10
+market down                        n=  9052 win=41.3% avgR=-0.029 (se 0.013) avg%=-0.07 bars=10
+  breakout all, market up          n=  7548 win=40.1% avgR=+0.112 (se 0.017) avg%=+0.84 bars=14
+  breakout BUY                     n=  2470 win=40.2% avgR=+0.119 (se 0.029) avg%=+0.93 bars=13
+  pullback all, market up          n= 17450 win=40.6% avgR=+0.076 (se 0.011) avg%=+0.47 bars=9
+  pullback BUY                     n=  7647 win=40.2% avgR=+0.067 (se 0.016) avg%=+0.42 bars=9
+  supertrend all, market up        n=  4335 win=39.3% avgR=+0.092 (se 0.022) avg%=+0.68 bars=15
+  supertrend BUY                   n=   832 win=35.6% avgR=-0.034 (se 0.048) avg%=-0.05 bars=15
+  dip all, market up               n= 16150 win=54.5% avgR=+0.076 (se 0.007) avg%=+0.71 bars=7
+  dip BUY                          n=  6204 win=54.6% avgR=+0.072 (se 0.011) avg%=+0.74 bars=7
+== since 2023
+any day in an uptrend, market up   n=  8192 win=41.2% avgR=+0.122 (se 0.016) avg%=+0.89 bars=17
+every signal                       n= 33632 win=44.4% avgR=+0.058 (se 0.007) avg%=+0.46 bars=10
+app's BUY: proven + market up      n= 11343 win=45.3% avgR=+0.085 (se 0.012) avg%=+0.67 bars=10
+not proven, market up              n= 15544 win=45.7% avgR=+0.089 (se 0.010) avg%=+0.62 bars=10
+market down                        n=  6745 win=40.2% avgR=-0.061 (se 0.015) avg%=-0.28 bars=10
+  breakout all, market up          n=  4382 win=41.6% avgR=+0.146 (se 0.022) avg%=+1.05 bars=14
+  breakout BUY                     n=  1805 win=41.4% avgR=+0.149 (se 0.035) avg%=+1.14 bars=14
+  pullback all, market up          n= 10350 win=40.6% avgR=+0.070 (se 0.014) avg%=+0.44 bars=9
+  pullback BUY                     n=  4827 win=40.6% avgR=+0.079 (se 0.020) avg%=+0.52 bars=9
+  supertrend all, market up        n=  2684 win=39.1% avgR=+0.086 (se 0.027) avg%=+0.56 bars=15
+  supertrend BUY                   n=   769 win=36.8% avgR=-0.001 (se 0.051) avg%=+0.16 bars=16
+  dip all, market up               n=  9471 win=54.5% avgR=+0.080 (se 0.008) avg%=+0.69 bars=7
+  dip BUY                          n=  3942 win=54.3% avgR=+0.079 (se 0.013) avg%=+0.75 bars=7
+BUY in 2018                        n=   160 win=28.1% avgR=-0.366 (se 0.084) avg%=-1.98 bars=7
+BUY in 2019                        n=   403 win=45.4% avgR=+0.007 (se 0.054) avg%=+0.09 bars=10
+BUY in 2020                        n=   781 win=52.8% avgR=+0.258 (se 0.045) avg%=+1.68 bars=9
+BUY in 2021                        n=  3293 win=47.6% avgR=+0.108 (se 0.021) avg%=+0.79 bars=9
+BUY in 2022                        n=  1736 win=36.6% avgR=-0.171 (se 0.027) avg%=-0.86 bars=9
+BUY in 2023                        n=  3250 win=52.2% avgR=+0.278 (se 0.023) avg%=+1.76 bars=10
+BUY in 2024                        n=  5230 win=43.0% avgR=+0.026 (se 0.017) avg%=+0.41 bars=9
+BUY in 2025                        n=  2196 win=44.2% avgR=+0.027 (se 0.025) avg%=+0.20 bars=10
+BUY in 2026                        n=   667 win=33.0% avgR=-0.203 (se 0.048) avg%=-0.97 bars=9

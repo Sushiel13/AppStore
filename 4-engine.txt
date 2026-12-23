@@ -1,0 +1,3 @@
+ok weak strategy can't give a buy
+engine done
+ALL PASSED 20

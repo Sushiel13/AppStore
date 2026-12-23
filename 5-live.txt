@@ -1,0 +1,47 @@
+market {'ok': True, 'market': {'open': True, 'holiday': False, 'now': '2026-12-23 10:04', 'nifty': {'price': 25405.9, 'prev': 25465.2, 'change': -59.29999999999927, 'pct': -0.2328668143191437, 'time': 1798000467, 'high': 25471.95, 'low': 25354.6, 'volume': 0, 'high52': 26373.2, 'low52': 22179.9, 'name': 'NIFTY 50'}, 'up': True}}
+RELIANCE swing avoid ['trend_down', 'market_up', 'no_signal']
+RELIANCE intraday wait ['vwap_below', 'market_up', 'no_signal']
+   cap 16627430064128 pe 20.28227 results 2027-01-15 quarters [{'end': '2026-06-30', 'sales': 3094680000000.0, 'profit': 209460000000.0}, {'end': '2026-09-30', 'sales': 3306010000000.0, 'profit': 255480000000.0}] years [{'end': '2026-03-31', 'sales': 10572190000000.0, 'profit': 807750000000.0}]
+SBIN swing wait ['trend_up', 'market_up', 'no_signal']
+SBIN intraday wait ['vwap_above', 'market_up', 'no_signal']
+   cap 10017990246400 pe 11.077882 results 2027-02-04 quarters [{'end': '2026-06-30', 'sales': 718551100000.0, 'profit': 241130000000.0}, {'end': '2026-09-30', 'sales': 705974800000.0, 'profit': 253611600000.0}] years [{'end': '2026-03-31', 'sales': 2602451277000.0, 'profit': 832987824000.0}]
+INFY swing avoid ['trend_down', 'market_up', 'no_signal']
+INFY intraday wait ['vwap_below', 'market_up', 'no_signal']
+   cap 4488131248128 pe 14.753662 results 2027-01-13 quarters [{'end': '2026-06-30', 'sales': 5082000000.0, 'profit': 819000000.0}, {'end': '2026-09-30', 'sales': 5145000000.0, 'profit': 817000000.0}] years [{'end': '2026-03-31', 'sales': 20158000000.0, 'profit': 3313000000.0}]
+M&M swing wait ['trend_up', 'market_up', 'no_signal']
+M&M intraday wait ['vwap_below', 'market_up', 'sig_failed']
+   cap 4170367369216 pe 20.292727 results 2027-02-11 quarters [{'end': '2026-06-30', 'sales': 575334400000.0, 'profit': 54545400000.0}, {'end': '2026-09-30', 'sales': 575149800000.0, 'profit': 45878800000.0}] years [{'end': '2026-03-31', 'sales': 1930979500000.0, 'profit': 170988500000.0}]
+TATASTEEL swing avoid ['trend_down', 'market_up', 'no_signal']
+TATASTEEL intraday wait ['vwap_above', 'market_up', 'no_signal']
+   cap 1997864566784 pe 17.224731 results 2027-01-28 quarters [{'end': '2026-06-30', 'sales': 604117800000.0, 'profit': 23183500000.0}, {'end': '2026-09-30', 'sales': 649739700000.0, 'profit': 36664100000.0}] years [{'end': '2026-03-31', 'sales': 2302934700000.0, 'profit': 107938700000.0}]
+news en 25 None
+news hi 25 None
+news mr 15 None
+{'ok': True}
+SCAN 500 swing 27s done 497 failed 0 None None
+  ETERNAL     buy   dip        n=27 win=70% avgR=0.32 price=398.4 stop=379.0 target=417.8 qty=48 profit=870 loss=986 []
+  LAURUSLABS  buy   breakout   n=33 win=45% avgR=0.27 price=2889.5 stop=2710.9 target=3246.8 qty=5 profit=1737 loss=940 []
+  TITAN       buy   pullback   n=79 win=46% avgR=0.19 price=4797.9 stop=4626.1 target=5141.5 qty=5 profit=1647 loss=927 []
+  PRESTIGE    buy   dip        n=68 win=59% avgR=0.16 price=1659.1 stop=1538.9 target=1779.3 qty=7 profit=800 loss=882 []
+  CUPID       buy   dip        n=58 win=55% avgR=0.15 price=402.4 stop=360.4 target=444.3 qty=23 profit=928 loss=1000 []
+  ACUTAAS     buy   pullback   n=44 win=43% avgR=0.13 price=4525.0 stop=4311.2 target=4952.5 qty=4 profit=1653 loss=910 []
+  LALPATHLAB  buy   dip        n=75 win=60% avgR=0.12 price=1959.0 stop=1842.6 target=2075.4 qty=8 profit=880 loss=980 []
+  RADICO      buy   dip        n=83 win=61% avgR=0.12 price=4275.0 stop=4003.8 target=4546.2 qty=3 profit=769 loss=856 []
+  KPRMILL     buy   dip        n=64 win=55% avgR=0.11 price=1235.0 stop=1157.4 target=1312.6 qty=12 profit=881 loss=978 []
+  TRIDENT     buy   dip        n=52 win=54% avgR=0.10 price=24.6 stop=22.5 target=26.7 qty=456 profit=918 loss=999 []
+  CDSL        buy   dip        n=60 win=53% avgR=0.07 price=1381.5 stop=1300.8 target=1462.2 qty=11 profit=838 loss=936 []
+  ABCAPITAL   buy   dip        n=53 win=58% avgR=0.07 price=400.2 stop=380.0 target=420.5 qty=46 profit=872 loss=985 []
+  CPPLUS      wait  dip        n=5 win=100% avgR=0.70 price=4249.9 stop=3925.0 target=4574.8 qty=2 profit=615 loss=683 []
+  LGEINDIA    wait  dip        n=3 win=67% avgR=0.29 price=1676.1 stop=1582.0 target=1770.2 qty=10 profit=888 loss=993 []
+{'ok': True}
+SCAN 100 intraday 7s done 100 failed 0 None None
+  EICHERMOT   buy   orb        n=34 win=50% avgR=0.17 price=8379.5 stop=8348.8 target=8441.0 qty=2 profit=105 loss=79 []
+  TATACONSUM  buy   orb        n=28 win=43% avgR=0.13 price=1133.1 stop=1126.1 target=1147.1 qty=22 profit=281 loss=180 []
+  SIEMENS     buy   orb        n=31 win=39% avgR=0.06 price=3741.9 stop=3718.0 target=3789.7 qty=6 profit=263 loss=167 []
+  BSE         wait  vwap       n=25 win=44% avgR=0.02 price=4290.7 stop=4262.4 target=4347.3 qty=5 profit=260 loss=164 []
+  BOSCHLTD    wait  orb        n=32 win=44% avgR=-0.03 price=2920.0 stop=2835.0 target=3090.0 qty=8 profit=1334 loss=704 []
+  POWERGRID   wait  orb        n=34 win=44% avgR=-0.03 price=270.2 stop=268.6 target=273.5 qty=92 profit=277 loss=178 []
+  NTPC        wait  orb        n=37 win=41% avgR=-0.13 price=320.6 stop=318.4 target=325.0 qty=77 profit=312 loss=196 []
+  ITC         wait  orb        n=31 win=42% avgR=-0.15 price=303.4 stop=301.7 target=306.7 qty=82 profit=244 loss=162 []
+  PIDILITIND  wait  orb        n=33 win=33% avgR=-0.27 price=1578.1 stop=1567.8 target=1598.7 qty=15 profit=284 loss=180 []
+  IDEA        wait  orb        n=30 win=20% avgR=-0.59 price=10.8 stop=10.7 target=11.0 qty=2308 profit=366 loss=223 []

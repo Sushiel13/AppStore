@@ -249,6 +249,11 @@ class Data:
                "analyst_mean": raw(F, "targetMeanPrice"), "analyst_high": raw(F, "targetHighPrice"),
                "about": (s.get("assetProfile") or {}).get("longBusinessSummary"), "website": (s.get("assetProfile") or {}).get("website"),
                "industry": (s.get("assetProfile") or {}).get("industry"), "results_in": self.results_in(sym)}
+        # Infosys and a few others report in US dollars: per-share figures then don't match a rupee price.
+        out["currency"] = raw(F, "financialCurrency") or "INR"
+        if out["currency"] != "INR":
+            cmp_ = raw(F, "currentPrice")
+            out["pb"], out["eps"] = None, cmp_ / out["pe"] if cmp_ and out["pe"] else None
         cal = ((s.get("calendarEvents") or {}).get("earnings") or {})
         dates = [d["raw"] for d in cal.get("earningsDate") or [] if d.get("raw")]
         out["results_date"] = datetime.datetime.fromtimestamp(min(dates), IST).date().isoformat() if dates else None

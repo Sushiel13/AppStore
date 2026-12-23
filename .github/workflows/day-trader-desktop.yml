@@ -35,6 +35,7 @@ jobs:
           pip install -q pywebview==5.4 pyinstaller==6.11.1 pillow
           PYTHONUTF8=1 python tests/test_app.py | tail -3 | tee out/4-engine.txt
           PYTHONUTF8=1 python tests/live.py | tee out/5-live.txt
+          PYTHONUTF8=1 python tests/walkforward.py | tee out/6-walkforward.txt
           pyinstaller --noconfirm desk.spec 2>&1 | tee out/1-build.log
       - name: Installer
         shell: pwsh

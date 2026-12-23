@@ -130,6 +130,7 @@ const nf = (n, d = 2) => n.toLocaleString('en-IN', {minimumFractionDigits: d, ma
 const rs = (n, d) => n == null ? '–' : (n < 0 ? '−₹' : '₹') + nf(Math.abs(n), d ?? (Math.abs(n) >= 10000 ? 0 : 2));
 const signed = (n, d) => (n > 0 ? '+' : '') + rs(n, d);
 const big = n => { if (n == null) return '–'; const a = Math.abs(n), s = n < 0 ? '−₹' : '₹'; return a >= 1e12 ? s + T('lcr', {n: nf(a / 1e12)}) : a >= 1e7 ? s + T('cr', {n: nf(a / 1e7, a >= 1e9 ? 0 : 1)}) : a >= 1e5 ? s + T('lakh', {n: nf(a / 1e5, 1)}) : rs(n, 0); };
+const money = (n, cur) => cur === 'INR' || !cur ? big(n) : n == null ? '–' : `${n < 0 ? '−' : ''}${cur === 'USD' ? 'US$' : cur + ' '}${nf(Math.abs(n) / 1e6, 0)} ${T('million')}`;
 const pc = (n, plus = true, d = 1) => n == null ? '–' : (n > 0 && plus ? '+' : n < 0 ? '−' : '') + nf(Math.abs(n), d) + '%';
 const col = n => n == null ? '' : n >= 0 ? 'up-t' : 'down-t';
 const loc = () => ({en: 'en-IN', hi: 'hi-IN-u-nu-latn', mr: 'mr-IN-u-nu-latn'})[lang()];
@@ -295,7 +296,7 @@ function factsCard(d, c) {
 }
 function resultsCard(c) {
   if (!c || c.error) return null;
-  const t = (rows, title, sales = rows.some(r => r.sales != null)) => rows.length ? el('div', {style: 'flex:1;min-width:300px'}, el('strong', {}, title), el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, T('period')), sales && el('th', {className: 'r'}, T('sales')), el('th', {className: 'r'}, T('profit')))), el('tbody', {}, [...rows].reverse().map(r => el('tr', {}, el('td', {}, day(r.end)), sales && el('td', {className: 'r'}, big(r.sales)), el('td', {className: 'r ' + (r.profit < 0 ? 'down-t' : '')}, big(r.profit))))))) : null;
+  const t = (rows, title, sales = rows.some(r => r.sales != null)) => rows.length ? el('div', {style: 'flex:1;min-width:300px'}, el('strong', {}, title), el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, T('period')), sales && el('th', {className: 'r'}, T('sales')), el('th', {className: 'r'}, T('profit')))), el('tbody', {}, [...rows].reverse().map(r => el('tr', {}, el('td', {}, day(r.end)), sales && el('td', {className: 'r'}, money(r.sales, c.currency)), el('td', {className: 'r ' + (r.profit < 0 ? 'down-t' : '')}, money(r.profit, c.currency))))))) : null;
   const a = t(c.quarters, T('quarterly')), b = t(c.years, T('yearly'));
   return (a || b) && el('div', {className: 'card', id: 'results'}, el('h3', {}, T('results')), el('div', {className: 'row', style: 'align-items:flex-start;gap:36px;margin-top:10px'}, a, b));
 }

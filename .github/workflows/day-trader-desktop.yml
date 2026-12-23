@@ -1,0 +1,78 @@
+name: Day Trader Desk for Windows
+
+on:
+  push:
+    branches: [day-trader-desktop]
+    paths:
+      - 'source/day-trader-desktop/**'
+      - '.github/workflows/day-trader-desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: day-trader-desktop
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: source/day-trader-desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          set -o pipefail
+          mkdir -p out
+          pip install -q pywebview==5.4 pyinstaller==6.11.1 pillow
+          pyinstaller --noconfirm desk.spec 2>&1 | tee out/1-build.log
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc installer.iss | Tee-Object out/2-installer.log
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Install it and walk the demo in the real window
+        shell: pwsh
+        run: |
+          $s = Start-Process "out\DayTraderDesk-Setup-1.0.0.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/TASKS=desktopicon" -PassThru -Wait
+          "installer exit $($s.ExitCode)"
+          $exe = "$env:LOCALAPPDATA\Programs\DayTraderDesk\DayTraderDesk.exe"
+          $report = "$PWD\out\3-selftest.json"
+          $p = Start-Process $exe -ArgumentList "--selftest",$report -PassThru
+          for ($i = 0; $i -lt 100 -and -not $p.HasExited; $i++) { Start-Sleep 2; python -c "from PIL import ImageGrab; ImageGrab.grab().save('out/window.tmp.png')"; if (-not $p.HasExited) { Move-Item -Force out/window.tmp.png out/window.png } }
+          Remove-Item out/window.tmp.png -ErrorAction SilentlyContinue
+          if (-not $p.HasExited) { $p.Kill(); "TIMED OUT"; exit 1 }
+          python -c "import json,sys; r=json.load(open(r'$report',encoding='utf-8')); print(r.get('error','')); sys.exit(0 if r['ok'] else 1)"
+          if ($LASTEXITCODE) { exit 1 }
+          # Live data, for information: free sources can refuse a build server without anything being wrong.
+          New-Item -ItemType Directory -Force live/trader | Out-Null; Push-Location live
+          $live = "$PWD\..\out\4-live.txt"
+          function Live($tool, $rest) { $o = "$PWD\o.txt"; $e = "$PWD\e.txt"; Remove-Item $o,$e -ErrorAction SilentlyContinue
+            $q = Start-Process $exe -ArgumentList (@("--tool",$tool,$o,$e) + $rest) -PassThru -Wait
+            "== $tool $rest exit $($q.ExitCode)", (Get-Content $o -TotalCount 14 -Encoding utf8), (Get-Content $e -TotalCount 3 -Encoding utf8) | Out-File -Append -Encoding utf8 $live }
+          Live "alerts" @("quote","TSLA","AAPL"); Live "scan" @("daily","--symbols","TSLA,NVDA,AMD,AAPL,MSFT,KO,F,GM"); Live "news" @("--tickers","TSLA","--no-sec","--hours","48")
+          Live "entry" @("check","TSLA"); Live "ptr" @("index","--member","pelosi"); Live "scan" @("universe")
+          Pop-Location
+          $u = Start-Process "$env:LOCALAPPDATA\Programs\DayTraderDesk\unins000.exe" -ArgumentList "/VERYSILENT" -PassThru -Wait
+          "uninstaller exit $($u.ExitCode), app left behind: $(Test-Path $exe)"
+      - name: Save the results
+        if: always()
+        run: |
+          echo "${{ job.status }} run ${{ github.run_number }} ${{ github.sha }}" > out/0-status.txt
+          cd out
+          git init -q -b logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A .
+          git commit -qm "Day Trader Desk build ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:ci-day-trader-desktop

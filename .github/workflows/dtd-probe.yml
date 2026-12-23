@@ -1,0 +1,17 @@
+name: Probe Indian data sources
+on:
+  push:
+    branches: [dtd-probe]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: PYTHONUTF8=1 python source/day-trader-desktop/tests/probe.py out
+      - run: |
+          cd out && git init -q -b logs && git config user.name bot && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add -A . && git commit -qm probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:ci-dtd-probe

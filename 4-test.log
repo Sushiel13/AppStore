@@ -1,0 +1,15 @@
+
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/inbox_test.dart: reads what ShareActivity stored
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/inbox_test.dart: adds links and tasks with different ids
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/inbox_test.dart: same link is kept once and comes back if done
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: YouTube share
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: YouTube shorts and watch links
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: Instagram reel with text
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: Facebook share link
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: Browser share uses subject as title
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: Plain text becomes a task
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: Link without https
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: Page title from html
+✅ /home/runner/work/AppStore/AppStore/source/laterbox/test/links_test.dart: Placeholder titles are ignored
+
+🎉 12 tests passed.

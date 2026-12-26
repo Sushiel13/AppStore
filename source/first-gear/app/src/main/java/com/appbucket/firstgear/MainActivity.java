@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Gear");
         root.addView(web);
+        web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> Log.i("FirstGear", "offset " + l + "," + t));
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v, in) -> {

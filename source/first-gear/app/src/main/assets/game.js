@@ -87,7 +87,8 @@ let drag=null;{const w=$('wheel'),ang=e=>{const r=w.getBoundingClientRect();retu
 
 // ---- screens
 const stars=s=>s>=85?3:s>=65?2:s>=40?1:0,starH=n=>`<span class="st" aria-label="${n} of 3 stars"><i>${'★'.repeat(n)}</i>${'★'.repeat(3-n)}</span>`;
-function go(s){if(S==='drive')note('left drive top='+topSpeed.v.toFixed(1));topSpeed.v=0;S=s;app.dataset.s=s;reveal=null;panel.scrollTop=0;$('title').hidden=s!=='menu';$('toast').className='';layout();if(s!=='drive')voice('');if(window.Gear)setTimeout(()=>{note('size '+Math.round(innerWidth*devicePixelRatio)+'x'+Math.round(innerHeight*devicePixelRatio));if(S==='menu')noteAt('lesson1',document.querySelector('.les'));if(S==='brief')noteAt('start',$('st'));if(S==='drive')noteAt('accel',$('pA'));note('screen '+S)},700)}
+function go(s){if(S==='drive')note('left drive top='+topSpeed.v.toFixed(1));topSpeed.v=0;S=s;app.dataset.s=s;reveal=null;panel.scrollTop=0;$('title').hidden=s!=='menu';$('toast').className='';layout();if(s!=='drive')voice('');if(window.Gear)setTimeout(marks,700)}
+function marks(){if(S==='menu')noteAt('lesson1',document.querySelector('.les'));if(S==='brief')noteAt('start',$('st'));if(S==='drive')noteAt('accel',$('pA'));note('screen '+S)}
 function menu(){clearWorld();L=LESSONS[0];road();pavementPeople(6,10,50);put('car',carModel(0x2866c4),1.75,34,{h:Math.PI});put('car',autoModel(),LANE,17);resetCar(LANE,8);setRibbons(false);ask();go('menu');
  const got=LESSONS.reduce((a,l)=>a+(save[l.id]||0),0);panel.innerHTML=`<h2>Learn to judge a real car</h2><p>Driver’s seat on the right, traffic on the left. ${got?`You have ${got} of ${LESSONS.length*3} stars.`:'Start at lesson 1.'}</p><button class="go pl" id="toT">All driving tricks on one page</button><div style="margin-top:12px">${LESSONS.map((l,i)=>`<button class="les" data-i="${i}"><b>${i+1}</b><span><strong>${l.n}</strong><small>${l.d}</small></span>${starH(save[l.id]||0)}</button>`).join('')}</div><p style="margin-top:16px;color:var(--mute);font-size:14px">This trains your eyes and habits. It does not replace an instructor. On the road you need a learner’s licence, L-plates and a licensed driver beside you.</p>`;
  panel.querySelectorAll('.les').forEach(b=>b.onclick=()=>brief(+b.dataset.i));$('toT').onclick=tricks}
@@ -111,6 +112,7 @@ function tricks(){go('tricks');const D=[30,50,80].map(k=>[k,k/3.6,(k/3.6)**2/13]
 const topSpeed={v:0};let paused=false;
 function note(s){if(window.Gear)Gear.log(s)}
 function noteAt(k,e){if(!window.Gear||!e)return;const r=e.getBoundingClientRect(),d=devicePixelRatio;note(k+'@'+Math.round((r.left+r.width/2)*d)+','+Math.round((r.top+Math.min(r.height/2,40))*d))}
+addEventListener('resize',()=>window.Gear&&setTimeout(marks,300));
 window.goBack=()=>{if(S==='menu')return false;menu();return true};
 window.appPause=p=>{paused=p;inp.thr=inp.brk=inp.l=inp.r=0;look.to=0;drag=null;for(const i of['pA','pB','clutch'])$(i).on=0;if(ac)p?ac.suspend():ac.resume()};
 document.addEventListener('visibilitychange',()=>appPause(document.hidden));

@@ -14,16 +14,17 @@ def saw(rx, wait=90):
         if m: return m[-1]
         time.sleep(1)
     finish(False, f"never saw {rx}; log: {log()[-800:]}")
-def at(key): x, y = map(int, saw(rf"{key}@(\d+),(\d+)")); return x + ox, y + oy
+def at(key):
+    x, y = map(int, saw(rf"{key}@(\d+),(\d+)")); ox, oy = map(int, saw(r"offset (\d+),(\d+)")); return x + ox, y + oy
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")  # the emulator's own launcher sometimes freezes
+adb("shell", "am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
+adb("shell", "settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
 adb("uninstall", PKG)
 r = subprocess.run(["adb", "install", apk], capture_output=True, text=True); print(r.stdout, r.stderr)
 if "Success" not in r.stdout: finish(False, "did not install")
 adb("logcat", "-c"); adb("shell", "am", "start", "-W", "-n", PKG + "/.MainActivity")
 saw("screen menu"); time.sleep(6)
-if "isn't responding" in adb("shell", "uiautomator", "dump", "/dev/tty"): adb("shell", "input", "keyevent", "4")
 shot("1-menu")
-W, H = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
-w, h = map(int, saw(r"size (\d+)x(\d+)")); ox, oy = W - w, H - h   # cutout padding is at the top or left
 def tap(k): x, y = at(k); print("tap", k, x, y); adb("shell", "input", "tap", str(x), str(y))
 tap("lesson1"); saw("screen brief"); time.sleep(4); shot("2-lesson"); tap("start"); saw("screen drive"); time.sleep(4)
 x, y = map(str, at("accel")); adb("shell", "input", "swipe", x, y, x, y, "6000"); shot("3-drive")

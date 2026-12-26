@@ -1,0 +1,14 @@
+Performing Streamed Install
+Success
+ 
+tap lesson1 541 1496
+tap start 541 2260
+ok car reached 13.6 km/h
+ALL PASSED store: installs, opens and drives
+Performing Streamed Install
+Success
+ 
+tap lesson1 541 1496
+tap start 541 2260
+ok car reached 16.0 km/h
+ALL PASSED new: installs, opens and drives

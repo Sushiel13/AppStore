@@ -1578,6 +1578,132 @@
       ],
       "reviews": [],
       "baseDownloads": 0
+    },
+    {
+      "id": "first-gear",
+      "name": "First Gear",
+      "tagline": "Learn to judge a real car: a 3D driving school with bonnet, mirror and parking lessons.",
+      "category": "education",
+      "tags": [
+        "car game",
+        "driving game",
+        "learn driving",
+        "driving school",
+        "car simulator",
+        "parking",
+        "clutch",
+        "mirrors",
+        "learner licence",
+        "3d"
+      ],
+      "icon": "apps/first-gear/icon.png",
+      "color": "#17479E",
+      "apk": "apps/first-gear/FirstGear.apk",
+      "package": "com.appbucket.firstgear",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "updated": "2026-12-27",
+      "released": "2026-12-27",
+      "size": "0.4 MB",
+      "minAndroid": "7.0",
+      "price": "Free",
+      "ads": false,
+      "inAppPurchases": false,
+      "contentRating": "Everyone",
+      "languages": [
+        "English"
+      ],
+      "permissions": [
+        "None"
+      ],
+      "website": "",
+      "privacy": "apps/first-gear/privacy.html",
+      "shareText": "First Gear: a 3D car game that teaches you to judge a real car. Bonnet, kerb, mirrors, clutch and parking, from the right-hand driver's seat.",
+      "screenshots": [
+        {
+          "src": "apps/first-gear/shots/1-gap.png",
+          "caption": "See what each gap looks like from the seat"
+        },
+        {
+          "src": "apps/first-gear/shots/2-people.png",
+          "caption": "Judge the distance to people on both sides"
+        },
+        {
+          "src": "apps/first-gear/shots/3-mirrors.png",
+          "caption": "Mirrors that work, and a real blind spot"
+        },
+        {
+          "src": "apps/first-gear/shots/4-parking.png",
+          "caption": "Step-by-step parking"
+        },
+        {
+          "src": "apps/first-gear/shots/5-lessons.png",
+          "caption": "15 lessons with stars"
+        }
+      ],
+      "about": "New drivers struggle most with one thing: judging where the car ends. First Gear trains your eyes for it before you sit in a real car.\n\nYou sit in the right-hand seat of a learner's hatchback on Indian roads. Slide a car, a kerb or a person nearer and further, and see how the view over the bonnet changes. Then drive, stop, and see your real gap from above.\n\nStart with Guides on, then switch them off. The third star comes only when you judge everything yourself.\n\nThe distances match the car in the game. Your own car will differ a little, so each lesson ends with a small exercise to try in it. First Gear does not replace an instructor. On the road you need a learner's licence, L-plates and a licensed driver beside you.\n\nWorks offline. No account, no ads.",
+      "features": [
+        {
+          "title": "Know your car's size",
+          "points": [
+            "Gap to the car in front, using the bonnet",
+            "Left wheels and the kerb, from the right-hand seat",
+            "Narrow gaps between vehicles"
+          ]
+        },
+        {
+          "title": "People and mirrors",
+          "points": [
+            "Distance to people in front, on the left and on the right",
+            "Left, centre and right mirrors that all work",
+            "Blind spot, lane change and overtaking"
+          ]
+        },
+        {
+          "title": "Control",
+          "points": [
+            "Pedals, steering, and left and right turns",
+            "2-second gap with sudden braking",
+            "Clutch biting point and hill start for manual cars"
+          ]
+        },
+        {
+          "title": "Parking and test",
+          "points": [
+            "Reverse and parallel parking",
+            "A city driving test at the end",
+            "All driving tricks on one page"
+          ]
+        }
+      ],
+      "dataSafety": [
+        {
+          "icon": "phone",
+          "title": "Saved on your phone",
+          "text": "Only your lesson stars are saved. No account."
+        },
+        {
+          "icon": "info",
+          "title": "No internet needed",
+          "text": "The app has no internet permission and sends nothing to AppBucket."
+        },
+        {
+          "icon": "noads",
+          "title": "No ads, no tracking",
+          "text": "The app has no ads, no analytics and no tracking."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-27",
+          "notes": [
+            "First release: 15 lessons, from first stop to city driving test."
+          ]
+        }
+      ],
+      "reviews": [],
+      "baseDownloads": 0
     }
   ]
 }

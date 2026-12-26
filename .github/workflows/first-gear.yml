@@ -5,6 +5,7 @@ on:
     branches: [main, first-gear]
     paths:
       - 'source/first-gear/**'
+      - 'apps/first-gear/FirstGear.apk'
       - '.github/workflows/first-gear.yml'
   workflow_dispatch:
 

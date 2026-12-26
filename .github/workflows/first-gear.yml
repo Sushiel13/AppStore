@@ -1,0 +1,110 @@
+name: First Gear APK
+
+on:
+  push:
+    branches: [main, first-gear]
+    paths:
+      - 'source/first-gear/**'
+      - '.github/workflows/first-gear.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: first-gear
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: source/first-gear
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - run: mkdir -p "$RUNNER_TEMP/out"
+
+      - name: Signing key
+        env:
+          KS: ${{ secrets.FIRSTGEAR_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "PERMANENT_KEY=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::FIRSTGEAR_KEYSTORE_B64 secret not set - signing with a temporary key, so this APK can't update other builds"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -storepass firstgear-store -keypass firstgear-store \
+              -alias firstgear -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=AppBucket First Gear, O=AppBucket, C=IN"
+          fi
+          echo "FG_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "FG_KEYSTORE_PASSWORD=firstgear-store" >> "$GITHUB_ENV"
+          echo "FG_KEY_ALIAS=firstgear" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        run: |
+          set -o pipefail
+          build() { gradle --no-daemon assembleRelease lintVitalRelease 2>&1 | tee "$RUNNER_TEMP/out/2-build.log"; }
+          # The library servers sometimes turn requests down for a while, so try a second time.
+          build || { sleep 60; build; }
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/FirstGear.apk"
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Try the APK on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            sleep 20
+            bash -o pipefail -c 'cd source/first-gear/tests; O="$RUNNER_TEMP/out"; S="$GITHUB_WORKSPACE/apps/first-gear/FirstGear.apk"; { if [ -f "$S" ]; then python3 -u emulator.py "$S" "$O" store || exit 1; fi; python3 -u emulator.py "$O/FirstGear.apk" "$O" new; } 2>&1 | tee "$O/3-emulator.log"'
+
+      # Only with the permanent key: a temporary one would break updates for people who have the app.
+      - name: Save the APK to the store
+        if: github.ref == 'refs/heads/main' && env.PERMANENT_KEY == '1'
+        working-directory: .
+        run: |
+          mkdir -p apps/first-gear
+          cp "$RUNNER_TEMP/out/FirstGear.apk" apps/first-gear/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/first-gear/FirstGear.apk
+          git commit -m "First Gear APK build ${{ github.run_number }}" || exit 0
+          git pull --rebase origin main
+          git push
+
+      # The APK and logs go to the ci-log-first-gear branch so they can be read without opening Actions.
+      - name: Save build logs
+        if: always()
+        working-directory: .
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          echo "${{ job.status }} run ${{ github.run_number }} ${{ github.sha }}" > "$RUNNER_TEMP/out/0-status.txt"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b logs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A .
+          git commit -qm "First Gear build log ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:ci-log-first-gear

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>First Gear</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Overpass;font-weight:400;src:url(fonts/overpass-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:600;src:url(fonts/overpass-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:800;src:url(fonts/overpass-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Overpass;font-weight:900;src:url(fonts/overpass-latin-900-normal.woff2) format('woff2')}
+/* Palette: white L-plate, learner red, road-sign blue, graphite dashboard. One look in both themes. */
+:root{color-scheme:light;--paper:#fff;--ink:#17191d;--mute:#565c66;--line:#dfe1e5;--red:#d3172b;--blue:#17479e;--dash:#24272d;--dash2:#33373f;--ok:#12803f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--dash);color:var(--ink);font:16px/1.45 Overpass,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #6aa0ff;outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);user-select:none;-webkit-user-select:none}
+#stage{position:relative;overflow:hidden;background:#a9cfe8}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#panel{background:var(--paper);overflow-y:auto;overscroll-behavior:contain;padding:18px max(16px,4vw) 28px;-webkit-overflow-scrolling:touch}
+#app[data-s=menu]{grid-template-rows:36% 64%}#app[data-s=brief]{grid-template-rows:47% 53%}#app[data-s=result]{grid-template-rows:42% 58%}#app[data-s=tricks]{grid-template-rows:0 100%}
+#app[data-s=drive] #panel,#app:not([data-s=drive]) #dash,#app:not([data-s=drive]) .hud{display:none}
+#app[data-s=menu] .mir,#app[data-s=result] .mir,#app[data-s=tricks] .mir{display:none}
+@media(orientation:landscape){#app[data-s=menu],#app[data-s=brief],#app[data-s=result]{grid-template:100%/54% 46%}#app[data-s=tricks]{grid-template:100%/0 100%}}
+</style></head><body><div id="app" data-s="menu">
+<style>
+#title{position:absolute;left:max(16px,4vw);top:14px;display:flex;gap:12px;align-items:center}
+#title{background:#fff;border-radius:8px;padding:6px 16px 4px 6px}#title b{background:var(--red);color:#fff;font:900 38px/1 Overpass,sans-serif;padding:8px 12px 2px;border-radius:5px}
+#title h1{font-size:32px;line-height:1.05;font-weight:900;color:var(--ink)}
+.mir{position:absolute;top:52px;height:19%;max-height:104px;border:4px solid #17191d;border-radius:12px;pointer-events:none}
+.mir span{position:absolute;left:0;right:0;bottom:-24px;text-align:center;font-size:13px;font-weight:600;color:var(--ink);text-shadow:0 0 4px #fff,0 0 4px #fff}
+#mL{left:8px;width:28%}#mC{left:32%;width:36%}#mR{right:8px;width:28%}
+#app[data-s=brief] .mir{top:8px}
+.hud.top{position:absolute;top:6px;left:8px;right:8px;display:flex;gap:6px;justify-content:space-between}
+.chip{min-height:40px;min-width:44px;padding:4px 12px 2px;border-radius:9px;background:#17191de0;color:#fff;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--blue)}
+.gap{position:absolute;background:#17191de0;color:#fff;border-radius:8px;padding:5px 9px 2px;font-weight:800;font-size:15px;pointer-events:none}
+.gap.r{background:var(--red)}.gap.y{background:#f0b400;color:#17191d}
+#gF{left:50%;top:44%;transform:translateX(-50%)}#gL{left:8px;top:56%}#gR{right:8px;top:56%}#gB{left:50%;top:calc(52px + 19% + 26px);transform:translateX(-50%)}
+#toast{position:absolute;left:50%;top:36%;transform:translateX(-50%);width:max-content;max-width:86%;background:var(--red);color:#fff;font-weight:600;padding:9px 14px 6px;border-radius:10px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}#toast.good{background:var(--ok)}
+#tape{position:absolute;transform:translate(-50%,-50%);background:var(--red);color:#fff;font-weight:900;font-size:20px;padding:6px 10px 2px;border-radius:8px;pointer-events:none}
+#looks{position:absolute;bottom:10px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none}#looks button{pointer-events:auto;touch-action:none}
+</style>
+<div id="stage">
+ <div id="title"><b>L</b><h1>First Gear</h1></div>
+ <div class="mir" id="mL"><span>Left mirror</span></div><div class="mir" id="mC"><span>Centre mirror</span></div><div class="mir" id="mR"><span>Right mirror</span></div>
+ <div class="hud top"><button class="chip" id="bExit">Exit</button><span style="display:flex;gap:6px"><button class="chip" id="bGuide" aria-pressed="true">Guides</button><button class="chip" id="bCam">Driver view</button><button class="chip" id="bSnd" aria-pressed="true">Voice</button></span></div>
+ <div class="hud"><div class="gap" id="gF"></div><div class="gap" id="gL"></div><div class="gap" id="gR"></div><div class="gap" id="gB"></div></div>
+ <div class="hud" id="looks"><button class="chip" id="lkL">Look left</button><button class="chip" id="lkR">Look right</button></div>
+ <div id="toast" role="status"></div><div id="tape" hidden></div>
+</div>
+<style>
+#dash{background:var(--dash);color:#fff;padding:10px 12px 14px;display:grid;gap:10px;touch-action:none}
+#coach{min-height:62px;background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px 6px;font-weight:600;font-size:16px;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+#ask{display:flex;gap:8px;margin:8px 0 4px}#ask button{flex:1;min-height:46px;background:var(--blue);color:#fff;border-radius:8px;font-weight:800;padding-top:3px}
+#mid{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#spd{font-weight:900;font-size:34px;line-height:1;min-width:88px;white-space:nowrap}#spd small{font-size:13px;font-weight:600;opacity:.8}
+.key{min-width:46px;height:46px;border-radius:9px;background:var(--dash2);font-weight:800;font-size:17px;padding-top:4px}
+.key[aria-pressed=true]{background:#fff;color:var(--ink)}.ind{font-size:20px}.ind.on{background:#17a34a;color:#fff}
+#gears{display:flex;gap:4px}
+#ctl{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#wheel{width:min(46vw,176px);aspect-ratio:1;touch-action:none;cursor:grab;flex:none}
+#wheel svg{width:100%;height:100%;display:block}
+#peds{display:flex;gap:10px;align-items:flex-end}
+.ped{position:relative;touch-action:none;width:74px;height:150px;border-radius:12px;background:var(--dash2);overflow:hidden;font-weight:800;font-size:14px;color:#fff}
+.ped i{position:absolute;left:0;right:0;bottom:0;height:0;background:#8b93a1}.ped.b i{background:var(--red)}.ped.a i{background:var(--ok)}
+.ped span{position:absolute;left:0;right:0;bottom:12px}.ped::before{content:"";position:absolute;inset:14px 14px 46px;border-radius:6px;background:repeating-linear-gradient(#0000 0 9px,#0006 9px 14px);z-index:1}
+#clutch{position:relative;touch-action:none;width:min(40vw,150px);height:170px;border-radius:12px;background:var(--dash2);overflow:hidden}
+#clutch i{position:absolute;left:0;right:0;bottom:0;background:#8b93a1}#clutch u{position:absolute;left:0;right:0;background:#17a34a99}#clutch em{position:absolute;left:0;right:0;text-align:center;font:800 14px/1.2 Overpass,sans-serif}
+@media(orientation:landscape){
+ #app[data-s=drive]{grid-template:100%/100%}#app[data-s=drive] #stage,#app[data-s=drive] #dash{grid-area:1/1}
+ #dash{background:none;pointer-events:none;align-content:end;position:relative;z-index:2;padding:0 14px 10px}#dash>*>*{pointer-events:auto}
+ #coach{position:fixed;top:5px;left:78px;right:304px;min-height:42px;padding:4px 10px 1px;font-size:14px;line-height:1.2;pointer-events:auto}#ask{position:fixed;top:calc(80px + min(19vh,104px));left:50%;transform:translateX(-50%);width:min(440px,50vw)}
+ #mid{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#24272de8;border-radius:12px;padding:6px 10px}
+ #spd{font-size:26px;min-width:80px}#wheel{width:min(42vh,200px)}.ped{height:min(36vh,170px)}#clutch{height:min(42vh,190px)}
+ #looks{bottom:calc(min(42vh,200px) + 18px)}#gL,#gR{top:calc(80px + min(19vh,104px))}#gL{left:112px}#gR{right:112px}
+}
+</style>
+<div id="dash">
+ <div id="coach"><div id="ctext" aria-live="polite"></div><div id="ask" hidden></div></div>
+ <div id="mid"><button class="key ind" id="iL" aria-label="Left indicator">◀</button><div id="spd"><span id="kmh">0</span> <small>km/h</small></div>
+  <div id="gears"><button class="key" data-g="R">R</button><button class="key" data-g="N">N</button><button class="key" data-g="D">D</button></div>
+  <button class="key" id="hb" hidden style="font-size:14px;padding:4px 10px 0">Handbrake</button><button class="key ind" id="iR" aria-label="Right indicator">▶</button></div>
+ <div id="ctl"><div id="wheel" role="slider" aria-label="Steering wheel" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="-100 -100 200 200"><g id="wg"><circle r="84" fill="none" stroke="#0e1013" stroke-width="24"/><circle r="84" fill="none" stroke="#4a4f59" stroke-width="15"/><path d="M-84 -8Q0 -30 84 -8L80 14Q40 12 26 30L14 82H-14L-26 30Q-40 12 -80 14Z" fill="#17191d"/><circle r="27" cy="4" fill="#33373f"/><rect x="-6" y="-95" width="12" height="22" rx="2" fill="#d3172b"/></g></svg></div>
+  <div id="clutch" hidden><u></u><i></i><em style="top:10px">Clutch</em><em style="bottom:8px" id="clv">Pressed</em></div>
+  <div id="peds"><button class="ped b" id="pB"><i></i><span>Brake</span></button><button class="ped a" id="pA"><i></i><span>Accel</span></button></div></div>
+</div>
+<style>
+#panel h2{font-size:27px;line-height:1.1;font-weight:900}#panel h3{font-size:18px;font-weight:800;margin:20px 0 4px}
+#panel p{max-width:62ch}#panel ul{padding:0;list-style:none;display:grid;gap:9px;margin:12px 0;max-width:64ch}#panel ul li{padding-left:20px;position:relative}#panel ul li::before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;background:var(--red);border-radius:2px}
+.les{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}
+.les>b{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;padding-top:4px}
+.les strong{display:block;font-weight:800;font-size:17px;line-height:1.2}.les small{font-size:14px;color:var(--mute);line-height:1.25;display:block}
+.st{color:var(--line);font-size:19px;letter-spacing:1px;white-space:nowrap}.st i{font-style:normal;color:var(--red)}
+.go{display:block;width:100%;max-width:460px;min-height:52px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:18px;padding-top:4px;margin-top:12px}.go.alt{background:var(--blue)}.go.pl{background:#eceef1;color:var(--ink)}
+.probe{background:var(--blue);color:#fff;border-radius:12px;padding:14px 16px 12px;margin:14px 0;max-width:560px}.probe label{font-weight:800;display:block}.probe input{width:100%;height:44px;accent-color:#fff;margin:2px 0;touch-action:none}.probe output{display:block;font-weight:600;min-height:4.4em;line-height:1.4}.probe output b{font-size:23px;font-weight:900;display:block}
+.score{font-size:52px;font-weight:900;line-height:1}.big{font-size:34px}.real{border:2px solid var(--blue);border-radius:12px;padding:12px 14px 9px;margin-top:16px;max-width:560px}
+.stop{display:grid;grid-template-columns:62px minmax(0,1fr) 48px;gap:8px;align-items:center;margin:6px 0;max-width:560px;font-weight:600}.stop span{display:flex;height:22px}.stop span i{background:#f0b400}.stop span u{background:var(--red)}
+</style>
+<div id="panel"><h2>Loading the road…</h2><p id="old"></p></div>
+</div>
+<script>if(![].at||!document.body.replaceChildren)document.getElementById("old").textContent="If this stays here, update Android System WebView and Chrome from the Play Store, then open First Gear again.";onerror=function(m,f,l){if(window.Gear)Gear.log("page error "+m+" "+f+":"+l)}</script>
+<script src="three.min.js"></script>
+<script src="world.js"></script><script src="lessons.js"></script><script src="game.js"></script>
+</body></html>

@@ -1,0 +1,9 @@
+<resources>
+    <color name="dash">#24272D</color>
+    <color name="icon">#17479E</color>
+    <style name="Game" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dash</item>
+        <item name="android:statusBarColor">@color/dash</item>
+        <item name="android:navigationBarColor">@color/dash</item>
+    </style>
+</resources>

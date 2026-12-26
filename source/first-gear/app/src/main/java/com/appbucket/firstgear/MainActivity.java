@@ -54,9 +54,15 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new Bridge(), "Gear");
         root.addView(web);
-        web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> Log.i("FirstGear", "offset " + l + "," + t));
+        web.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> v.post(() -> {
+            int[] p = new int[2];
+            v.getLocationOnScreen(p);
+            Log.i("FirstGear", "offset " + p[0] + "," + p[1]);
+        }));
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
+            getWindow().getAttributes().layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
             root.setOnApplyWindowInsetsListener((v, in) -> {
                 Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 v.setPadding(i.left, i.top, i.right, i.bottom);

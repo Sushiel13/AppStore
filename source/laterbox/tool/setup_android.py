@@ -63,11 +63,12 @@ t = settings.read_text()
 t = sub(r'id\("org\.jetbrains\.kotlin\.android"\) version "[^"]*"', 'id("org.jetbrains.kotlin.android") version "2.1.0"', t, "kotlin version")
 settings.write_text(t)
 
-# Our MainActivity receives Share from YouTube, Instagram, Facebook, browsers…
+# ShareActivity receives Share from YouTube, Instagram, Facebook, browsers…
 kt = list((app / "src" / "main" / "kotlin").rglob("MainActivity.kt"))
 if not kt:
     raise SystemExit("setup_android: MainActivity.kt not found")
-shutil.copy(root / "android-config" / "MainActivity.kt", kt[0])
+for name in ["MainActivity.kt", "ShareActivity.kt"]:
+    shutil.copy(root / "android-config" / name, kt[0].parent / name)
 
 manifest = app / "src" / "main" / "AndroidManifest.xml"
 m = manifest.read_text()
@@ -84,7 +85,16 @@ lines += '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_A
 m = m.replace("<application", lines + "    <application", 1)
 m = re.sub(r'android:label="[^"]*"', 'android:label="LaterBox"', m, count=1)
 
-share = """            <intent-filter android:label="LaterBox">
+share = """        </activity>
+        <activity
+            android:name=".ShareActivity"
+            android:exported="true"
+            android:label="LaterBox"
+            android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true">
+            <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="text/plain"/>

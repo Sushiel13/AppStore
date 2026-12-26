@@ -11,14 +11,12 @@ import '../store.dart';
 import '../ui.dart';
 
 /// What happened on the edit screen.
-enum EditResult { saved, savedStay, cancelled }
+enum EditResult { saved }
 
-/// Adds a new entry (from Share or the + button) or edits one.
+/// Adds a new entry (from the + button) or edits one.
 class EditScreen extends StatefulWidget {
   final Item? item; // editing this one
-  final Shared? shared; // came from Share
-  final bool fromShare;
-  const EditScreen({super.key, this.item, this.shared, this.fromShare = false});
+  const EditScreen({super.key, this.item});
 
   @override
   State<EditScreen> createState() => _EditScreenState();
@@ -47,12 +45,11 @@ class _EditScreenState extends State<EditScreen> {
   void initState() {
     super.initState();
     final it = widget.item;
-    final sh = widget.shared;
-    _url = TextEditingController(text: it?.url ?? sh?.url ?? '');
-    _title = TextEditingController(text: it?.title ?? sh?.title ?? '');
-    _note = TextEditingController(text: it?.note ?? sh?.note ?? '');
-    _kind = it?.kind ?? sh?.kind ?? Kind.task;
-    _source = it?.source ?? sh?.source ?? Source.none;
+    _url = TextEditingController(text: it?.url ?? '');
+    _title = TextEditingController(text: it?.title ?? '');
+    _note = TextEditingController(text: it?.note ?? '');
+    _kind = it?.kind ?? Kind.task;
+    _source = it?.source ?? Source.none;
     _kindPicked = it != null;
     _thumb = it?.thumb;
     _channel = it?.channel;
@@ -179,7 +176,7 @@ class _EditScreenState extends State<EditScreen> {
     return out;
   }
 
-  Future<void> _save({bool stay = false}) async {
+  Future<void> _save() async {
     if (_saving) return;
     final url = findUrl(_url.text.trim());
     var title = _title.text.trim();
@@ -219,7 +216,7 @@ class _EditScreenState extends State<EditScreen> {
       await Reminders.schedule(item);
     } catch (_) {}
     if (!mounted) return;
-    Navigator.pop(context, stay ? EditResult.savedStay : EditResult.saved);
+    Navigator.pop(context, EditResult.saved);
   }
 
   @override
@@ -231,7 +228,7 @@ class _EditScreenState extends State<EditScreen> {
         : (youtubeId(url) != null ? 'https://i.ytimg.com/vi/${youtubeId(url)}/hqdefault.jpg' : null);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isNew ? (widget.fromShare ? 'Save to LaterBox' : 'Add') : 'Edit'),
+        title: Text(_isNew ? 'Add' : 'Edit'),
         actions: [
           if (url != null)
             IconButton(
@@ -295,7 +292,7 @@ class _EditScreenState extends State<EditScreen> {
           ],
           TextField(
             controller: _title,
-            autofocus: _isNew && !widget.fromShare && url == null,
+            autofocus: _isNew && url == null,
             textCapitalization: TextCapitalization.sentences,
             minLines: 1,
             maxLines: 3,
@@ -376,16 +373,6 @@ class _EditScreenState extends State<EditScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Row(children: [
-            if (widget.fromShare) ...[
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _saving ? null : () => _save(stay: true),
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  child: const Text('Save & open list'),
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
             Expanded(
               child: FilledButton.icon(
                 onPressed: _saving ? null : () => _save(),

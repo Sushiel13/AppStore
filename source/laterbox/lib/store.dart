@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 
 /// Saves the list on the phone. Always re-reads before a change, because the
-/// share screen can run as a second copy of the app at the same time.
+/// list can change while a screen is open.
 class Store {
   static const _key = 'items_v1';
 
@@ -26,6 +26,8 @@ class Store {
     final p = await SharedPreferences.getInstance();
     await p.setString(_key, jsonEncode(items.map((e) => e.toJson()).toList()));
   }
+
+  static Future<void> replaceAll(List<Item> items) => _save(items);
 
   /// Adds or replaces [item] by id.
   static Future<void> put(Item item) async {
@@ -60,5 +62,6 @@ class Store {
   }
 
   /// A new id that also fits a notification id (31-bit).
-  static int newId() => DateTime.now().millisecondsSinceEpoch % 2000000000;
+  static int newId() => idFor(DateTime.now());
+  static int idFor(DateTime t) => t.millisecondsSinceEpoch % 2000000000;
 }

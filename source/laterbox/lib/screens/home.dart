@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../links.dart';
+import '../meta.dart';
 import '../models.dart';
 import '../reminders.dart';
 import '../share_in.dart';
@@ -36,25 +37,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Filter _filter = Filter.all;
   bool _searching = false;
   final _search = TextEditingController();
-  bool _shareOpen = false;
+  bool _syncing = false;
+  final _looked = <int>{}; // titles already looked up since the app opened
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    ShareIn.onShare = (inc) => _handleShare(inc);
     Reminders.onTap = _openFromReminder;
     _start();
   }
 
   Future<void> _start() async {
-    await _reload();
-    final inc = await ShareIn.initial();
-    if (inc != null) {
-      _handleShare(inc);
-    } else if (widget.launchPayload != null) {
-      _openFromReminder(widget.launchPayload!);
-    }
+    await _sync();
+    if (widget.launchPayload != null) _openFromReminder(widget.launchPayload!);
   }
 
   @override
@@ -66,7 +62,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _reload();
+    if (state != AppLifecycleState.resumed) return;
+    _reload();
+    _sync();
   }
 
   Future<void> _reload() async {
@@ -78,24 +76,37 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _handleShare(Incoming inc) async {
-    if (_shareOpen || !mounted) return;
-    final shared = parseShared(inc.text, subject: inc.subject);
-    if (shared.url == null && shared.title.isEmpty) return;
-    _shareOpen = true;
-    // Close anything that's open so the save screen is on top.
-    Navigator.of(context).popUntil((r) => r.isFirst);
-    final r = await Navigator.of(context).push<EditResult>(
-      MaterialPageRoute(builder: (_) => EditScreen(shared: shared, fromShare: true)),
-    );
-    _shareOpen = false;
-    await _reload();
-    if (!mounted) return;
-    if (r == EditResult.saved) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to LaterBox')));
-      await ShareIn.backToSender();
-    } else if (r == EditResult.savedStay) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved')));
+  /// Brings in anything shared since last time, then looks up real titles and pictures.
+  Future<void> _sync() async {
+    if (_syncing) return;
+    _syncing = true;
+    try {
+      var fresh = <int>{};
+      try {
+        fresh = await ShareIn.collect();
+      } catch (_) {}
+      await _reload();
+      final todo = _items
+          .where((e) =>
+              e.url != null &&
+              !e.done &&
+              !_looked.contains(e.id) &&
+              (isPlaceholderTitle(e.title, e.url) || (fresh.contains(e.id) && e.picture == null)))
+          .toList();
+      for (final it in todo) {
+        _looked.add(it.id);
+        final m = await fetchMeta(it.url!);
+        // Read it again: it may have been edited or deleted meanwhile.
+        final now = (await Store.load()).where((e) => e.id == it.id && e.url == it.url).firstOrNull;
+        if (now == null) continue;
+        if (m.title != null && isPlaceholderTitle(now.title, now.url)) now.title = m.title!;
+        now.thumb ??= m.image;
+        now.channel ??= m.author;
+        await Store.put(now);
+        await _reload();
+      }
+    } finally {
+      _syncing = false;
     }
   }
 
@@ -565,7 +576,7 @@ class _HowTo extends StatelessWidget {
       const SizedBox(height: 20),
       step('1', 'Tap Share', 'On any YouTube video, Instagram reel, Facebook post or web page, tap Share.'),
       step('2', 'Pick LaterBox', 'Choose LaterBox in the share list. (Tap "More" if you don\'t see it.)'),
-      step('3', 'Save', 'Add a note or a reminder if you like, then Save. You go straight back to the video.'),
+      step('3', 'That\'s it', 'It saves by itself and you stay on the video. Press and hold an entry here to add a note or a reminder.'),
       step('4', 'Open it later', 'Tap an entry to open it right in YouTube, Instagram or Facebook. Tick it when done.'),
       const SizedBox(height: 4),
       Text('For tasks, tap + Add and type what you need to do.', style: TextStyle(color: cs.onSurfaceVariant)),

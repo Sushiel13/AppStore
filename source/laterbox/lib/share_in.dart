@@ -1,43 +1,62 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 
+import 'links.dart';
+import 'models.dart';
+import 'store.dart';
+
 class Incoming {
-  final String? text;
-  final String? subject;
-  const Incoming(this.text, this.subject);
+  final String text;
+  final String subject;
+  final DateTime at;
+  const Incoming(this.text, this.subject, this.at);
 }
 
-/// Receives text and links that other apps send with Share → LaterBox.
+/// Moves what was sent with Share → LaterBox into the list. Android saves each
+/// share by itself (ShareActivity.kt); the app picks them up when it opens.
 class ShareIn {
   static const _ch = MethodChannel('laterbox/share');
-  static void Function(Incoming)? onShare;
 
-  static void listen() {
-    _ch.setMethodCallHandler((call) async {
-      if (call.method == 'shared') {
-        final m = Map<String, dynamic>.from(call.arguments as Map);
-        onShare?.call(Incoming(m['text'] as String?, m['subject'] as String?));
-      }
-      return null;
-    });
+  /// Returns the ids of the entries that were added or changed.
+  static Future<Set<int>> collect() async {
+    final raw = await _ch.invokeMethod<String>('inbox');
+    final waiting = parseInbox(raw ?? '[]');
+    if (waiting.isEmpty) return {};
+    final items = await Store.load();
+    final ids = mergeInbox(items, waiting);
+    await Store.replaceAll(items);
+    // Only now is it safe to forget them.
+    await _ch.invokeMethod('inboxDone', waiting.length);
+    return ids;
   }
+}
 
-  /// What the app was opened with, if it was opened from Share.
-  static Future<Incoming?> initial() async {
-    try {
-      final m = await _ch.invokeMethod<Map>('initial');
-      if (m == null) return null;
-      return Incoming(m['text'] as String?, m['subject'] as String?);
-    } catch (_) {
-      return null;
+List<Incoming> parseInbox(String raw) => [
+      for (final e in jsonDecode(raw) as List)
+        Incoming(e['text'] as String, e['subject'] as String, DateTime.fromMillisecondsSinceEpoch(e['at'] as int)),
+    ];
+
+/// Adds [waiting] to [items]. A link that is already there isn't added twice;
+/// if it was done, it goes back on the list.
+Set<int> mergeInbox(List<Item> items, List<Incoming> waiting) {
+  final ids = <int>{};
+  for (final inc in waiting) {
+    final s = parseShared(inc.text, subject: inc.subject);
+    if (s.url == null && s.title.isEmpty) continue;
+    final old = s.url == null ? -1 : items.indexWhere((e) => e.url == s.url);
+    if (old >= 0) {
+      items[old].done = false;
+      items[old].doneAt = null;
+      ids.add(items[old].id);
+      continue;
     }
-  }
-
-  /// Closes this screen and goes back to the app you shared from.
-  static Future<void> backToSender() async {
-    try {
-      await _ch.invokeMethod('close');
-    } catch (_) {
-      await SystemNavigator.pop();
+    var id = Store.idFor(inc.at);
+    while (items.any((e) => e.id == id)) {
+      id++;
     }
+    items.add(Item(id: id, title: s.title, url: s.url, note: s.note, kind: s.kind, source: s.source, created: inc.at));
+    ids.add(id);
   }
+  return ids;
 }

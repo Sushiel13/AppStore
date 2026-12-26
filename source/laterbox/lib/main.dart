@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'reminders.dart';
 import 'screens/home.dart';
-import 'share_in.dart';
 
 const brand = Color(0xFF0E7C66);
 
@@ -12,7 +11,6 @@ Future<void> main() async {
   try {
     launchPayload = await Reminders.init();
   } catch (_) {}
-  ShareIn.listen();
   runApp(LaterBoxApp(launchPayload: launchPayload));
 }
 

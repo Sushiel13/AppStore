@@ -1711,6 +1711,123 @@
       ],
       "reviews": [],
       "baseDownloads": 0
+    },
+    {
+      "id": "reminder-call",
+      "name": "Reminder Call",
+      "tagline": "Your phone rings like a real call and a voice tells you about your meeting, medicine or task.",
+      "category": "productivity",
+      "tags": [
+        "reminder",
+        "call reminder",
+        "meeting reminder",
+        "phone call",
+        "alarm",
+        "medicine reminder",
+        "calendar",
+        "to do",
+        "voice",
+        "schedule"
+      ],
+      "icon": "apps/reminder-call/icon.png",
+      "color": "#FFC61A",
+      "apk": "apps/reminder-call/ReminderCall.apk",
+      "package": "com.appbucket.remindercall",
+      "version": "1.0.0",
+      "versionCode": 1,
+      "updated": "2026-12-28",
+      "released": "2026-12-28",
+      "size": "0.1 MB",
+      "minAndroid": "8.0",
+      "price": "Free",
+      "ads": false,
+      "inAppPurchases": false,
+      "contentRating": "Everyone",
+      "languages": [
+        "English"
+      ],
+      "permissions": [
+        "Notifications and full-screen (show the incoming call)",
+        "Alarms (call at the exact minute)",
+        "Run in background and at start-up (keep reminders after a restart)",
+        "Vibrate"
+      ],
+      "website": "",
+      "privacy": "apps/reminder-call/privacy.html",
+      "shareText": "Reminder Call: your phone rings like a real call and a voice tells you about your meeting, medicine or task.",
+      "screenshots": [
+        {
+          "src": "apps/reminder-call/shots/1-ringing.png",
+          "caption": "Rings over the lock screen"
+        },
+        {
+          "src": "apps/reminder-call/shots/2-on-call.png",
+          "caption": "Hear it again, snooze or join the meeting"
+        },
+        {
+          "src": "apps/reminder-call/shots/3-list.png",
+          "caption": "See your next call at a glance"
+        },
+        {
+          "src": "apps/reminder-call/shots/4-new.png",
+          "caption": "Type or say it, then check the time"
+        }
+      ],
+      "about": "Notifications are easy to miss. A ringing phone is not.\n\nTell Reminder Call what you need, like \"Meeting today at 3 PM\". At that time your phone rings with an incoming call. Answer it, and a voice says what the reminder is about.\n\nFor meetings it calls 5 minutes early, so you have time to join. Add the meeting link and you can join straight from the call. If you miss the call, it calls again after 2 minutes, up to 3 times.\n\nThe call is made by the app on your own phone, so it costs nothing and works without internet. It does not use your phone number or balance.\n\nNo account, no ads. Some phones close background apps, so the app shows which settings to allow and lets you make a test call.",
+      "features": [
+        {
+          "title": "A call you notice",
+          "points": [
+            "Full-screen call on a locked phone, call banner while you use it",
+            "Rings even on silent, using the alarm volume",
+            "Calls again if you miss it"
+          ]
+        },
+        {
+          "title": "Quick to set",
+          "points": [
+            "Type or speak: \"Take medicine every day at 9 PM\"",
+            "Call at the time, or 5, 10 or 15 minutes before",
+            "Once, every day, weekdays or chosen days"
+          ]
+        },
+        {
+          "title": "During the call",
+          "points": [
+            "A voice reads your reminder",
+            "Say it again, or snooze for 10 minutes",
+            "Join the meeting with one tap"
+          ]
+        }
+      ],
+      "dataSafety": [
+        {
+          "icon": "phone",
+          "title": "Saved on your phone",
+          "text": "Your reminders and name are stored only on the device. No account."
+        },
+        {
+          "icon": "info",
+          "title": "No internet permission",
+          "text": "The app can't go online and sends nothing to AppBucket. If you use the mic button, your phone's own voice typing handles your speech."
+        },
+        {
+          "icon": "noads",
+          "title": "No ads, no tracking",
+          "text": "The app has no ads, no analytics and no tracking."
+        }
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-28",
+          "notes": [
+            "First release: reminders that ring like a phone call, spoken details, snooze, redial, repeats and meeting links."
+          ]
+        }
+      ],
+      "reviews": [],
+      "baseDownloads": 0
     }
   ]
 }

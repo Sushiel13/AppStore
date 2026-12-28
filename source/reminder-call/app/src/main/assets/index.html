@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reminder Call</title>
+<style>
+@font-face{font-family:Baloo;font-weight:500;src:url(fonts/baloo500.ttf)}
+@font-face{font-family:Baloo;font-weight:700;src:url(fonts/baloo700.ttf)}
+:root{--sign:#FFC61A;--ink:#1B2350;--soft:#5A6085;--line:#DDDFEA;--field:#F1F2F8;--green:#0F7A41;--red:#C8281F;--top:0px;--bot:0px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:500 17px/1.35 Baloo,system-ui,sans-serif;color:var(--ink);background:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+input{user-select:text;-webkit-user-select:text}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+svg{display:block;fill:currentColor}
+[hidden]{display:none!important}
+.page{position:fixed;inset:0;display:flex;flex-direction:column;background:#fff}
+
+/* The signboard: the next call, as a sentence */
+.sign{background:var(--sign);padding:calc(var(--top) + 12px) 20px 24px;position:relative}
+.sign h1{font-size:44px;line-height:.98;font-weight:700;letter-spacing:-.01em;padding-right:44px}
+.sign p{font-size:19px;margin-top:10px;overflow-wrap:anywhere}
+.gear{position:absolute;right:8px;top:calc(var(--top) + 6px);width:48px;height:48px;display:grid;place-items:center}
+.warn{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:var(--ink);color:#fff;padding:12px 20px;min-height:56px}
+.warn b{margin-left:auto;color:var(--sign);white-space:nowrap}
+
+.list{flex:1;overflow-y:auto;padding:4px 20px 20px}
+.list h2,.body h2{font-size:17px;font-weight:700;margin:20px 0 2px}
+.row{display:grid;grid-template-columns:92px 1fr;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row time{font-weight:700;font-size:20px;white-space:nowrap}
+.row b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.row span{color:var(--soft);font-size:15px}
+.past time,.past b{color:var(--soft);font-weight:500}
+.empty{padding-top:24px;color:var(--soft);max-width:34ch}
+.try{display:block;text-align:left;margin-top:4px;padding:10px 0;min-height:48px;color:var(--ink);font-weight:700;font-size:19px}
+
+.bar{display:flex;gap:8px;padding:10px 12px calc(var(--bot) + 10px);border-top:1px solid var(--line);background:#fff}
+.bar input{flex:1;min-width:0;height:52px;background:var(--field);border-radius:12px;padding:0 16px}
+input::placeholder{color:var(--soft);opacity:1}
+.sq{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:var(--field);flex:none}
+.sq.go{background:var(--green);color:#fff}
+
+.head{display:flex;align-items:center;background:var(--sign);padding:calc(var(--top) + 4px) 8px 6px 4px}
+.head button{width:48px;height:48px;display:grid;place-items:center}
+.head h1{font-size:24px;font-weight:700}
+.body{flex:1;overflow-y:auto;padding:4px 20px 24px}
+.body label.f,.body fieldset{display:block;margin-top:16px;border:0;padding:0;min-width:0}
+.body label.f>span,legend{display:block;font-size:15px;color:var(--soft);margin-bottom:4px;padding:0}
+.body label.f input{width:100%;height:52px;background:var(--field);border-radius:12px;padding:0 16px;font-size:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:48px;padding:0 16px;border-radius:12px;background:var(--field)}
+.chips .on{background:var(--ink);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.days button{padding:0}
+.foot{padding:12px 20px calc(var(--bot) + 12px);border-top:1px solid var(--line)}
+.foot p{margin-bottom:8px}
+.foot .bad{color:var(--red)}
+.big{width:100%;height:56px;border-radius:14px;background:var(--green);color:#fff;font-weight:700;font-size:19px}
+.big:disabled{background:var(--line);color:var(--soft)}
+.plain{width:100%;min-height:52px;font-weight:700}
+.del{color:var(--red);margin-top:20px}
+.check{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.check span{color:var(--soft);font-size:15px;display:block}
+.check button{min-height:48px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700}
+.check .ok{color:var(--green);font-weight:700}
+.sw{width:56px;height:32px;border-radius:16px;background:#A9AEC6;position:relative;min-height:0!important;padding:0!important}
+.check .sw{background:#A9AEC6}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.check .sw[aria-checked=true]{background:var(--green)}
+.sw[aria-checked=true]::after{transform:translateX(24px)}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(var(--bot) + 84px);background:var(--ink);color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;min-height:52px;gap:12px}
+.toast button{margin-left:auto;color:var(--sign);font-weight:700;min-height:44px;padding:0 12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page" id="home">
+  <header class="sign">
+    <h1 id="hero"></h1><p id="hero2"></p>
+    <button class="gear" onclick="openSettings()" aria-label="Settings"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1)"/></svg></button>
+  </header>
+  <button class="warn" id="warn" onclick="openSettings()"></button>
+  <div class="list" id="list"></div>
+  <form class="bar" onsubmit="event.preventDefault();compose(ask.value)">
+    <input id="ask" placeholder="Meeting today at 3 PM" aria-label="What to remind you about, and when" autocomplete="off" enterkeyhint="done" maxlength="500" oninput="typed()">
+    <button type="button" class="sq" id="mic" onclick="Phone.listen()" aria-label="Speak the reminder"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+    <button class="sq go" id="go" aria-label="Next: check the time" hidden><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7-1.8-1.8L12.4 12 7.2 6.8z"/></svg></button>
+  </form>
+</main>
+
+<section class="page" id="edit" hidden aria-label="Reminder">
+  <div class="head"><button onclick="goBack()" aria-label="Back"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7 1.8-1.8L11.6 12l5.2-5.2z"/></svg></button><h1 id="etitle"></h1></div>
+  <div class="body">
+    <label class="f"><span>Call me about</span><input id="title" maxlength="120" placeholder="Meeting" oninput="check()"></label>
+    <div class="two">
+      <label class="f"><span>Day</span><input id="date" type="date" onchange="check()"></label>
+      <label class="f"><span>Time</span><input id="time" type="time" onchange="check()"></label>
+    </div>
+    <fieldset><legend>When to call</legend><div class="chips" id="lead"></div></fieldset>
+    <fieldset><legend>Repeat</legend><div class="chips" id="repeat"></div><div class="chips days" id="days" hidden></div></fieldset>
+    <label class="f"><span>Meeting link (optional)</span><input id="link" type="url" inputmode="url" placeholder="https://" oninput="check()"></label>
+    <button class="plain del" id="del" onclick="del()">Delete reminder</button>
+  </div>
+  <div class="foot"><p id="promise" role="status"></p><button class="big" id="save" onclick="save()">Set call</button></div>
+</section>
+
+<section class="page" id="settings" hidden aria-label="Settings">
+  <div class="head"><button onclick="goBack()" aria-label="Back"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7 1.8-1.8L11.6 12l5.2-5.2z"/></svg></button><h1 id="stitle"></h1></div>
+  <div class="body">
+    <label class="f"><span>Your name, for the greeting</span><input id="name" maxlength="40" autocomplete="off" placeholder="Hi Asha, this is your reminder call" onchange="keep()"></label>
+    <h2>Make sure calls ring</h2>
+    <div id="checks"></div>
+    <div class="check"><div>Ring when the phone is on silent<span>Calls use the alarm volume.</span></div><button class="sw" role="switch" id="loud" aria-label="Ring when the phone is on silent" onclick="flip()"></button></div>
+    <p class="empty" style="padding-top:12px">After you restart your phone, unlock it once so your reminders start again.</p>
+  </div>
+  <div class="foot"><p id="testing">Lock your phone after you tap. It rings in 5 seconds.</p><button class="big" id="test" onclick="test()">Make a test call</button><button class="plain" id="finish" onclick="goBack()">Done</button></div>
+</section>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const $=id=>document.getElementById(id), DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let S={list:[],checks:{}}, E=null, pick=false, toastT;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const clock=d=>{const h=d.getHours();return (h%12||12)+':'+pad(d.getMinutes())+' '+(h<12?'AM':'PM')};
+const local=sec=>{const u=new Date(sec*1000);return new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate(),u.getUTCHours(),u.getUTCMinutes())};
+const midnight=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+function day(d){const n=Math.round((midnight(d)-midnight(new Date()))/864e5);
+  return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',...(d.getFullYear()!==new Date().getFullYear()&&{year:'numeric'})})}
+const on=d=>{const w=day(d);return /^(Today|Tomorrow|Yesterday)$/.test(w)?w.toLowerCase():'on '+w};
+function gap(ms){const m=Math.max(0,Math.round((ms-Date.now())/6e4));if(m<1)return 'in less than a minute';if(m<60)return `in ${m} minute${m>1?'s':''}`;
+  const h=Math.floor(m/60),r=m%60;if(h<24)return `in ${h} hour${h>1?'s':''}${r&&h<6?` ${r} min`:''}`;const d=Math.round((midnight(new Date(ms))-midnight(new Date()))/864e5);return d===1?'tomorrow':`in ${d} days`}
+function repeats(d){return d===127?'every day':d===31?'on weekdays':d===96?'on weekends':'every '+DAYS.filter((_,i)=>d>>i&1).join(', ')}
+
+function insets(t,b){const r=document.documentElement.style;r.setProperty('--top',t+'px');r.setProperty('--bot',b+'px')}
+function problems(){const c=S.checks;return ['notify','full','exact','battery','volume'].filter(k=>!c[k])}
+
+function refresh(){
+  S=JSON.parse(Phone.state());
+  const up=S.list.filter(r=>r.planAt).sort((a,b)=>a.planAt-b.planAt), past=S.list.filter(r=>!r.planAt).reverse(), n=up[0];
+  if(n){const d=new Date(n.planAt),w=day(d);$('hero').textContent=`I’ll call you ${w==='Today'?'':w==='Tomorrow'?'tomorrow ':'on '+d.toLocaleDateString('en-IN',{weekday:'long'})+' '}at ${clock(d)}`;$('hero2').textContent=`${n.title}, ${gap(n.planAt)}`}
+  else{$('hero').textContent='What should I call you about?';$('hero2').textContent='Type it or say it, with the time.'}
+  let h='',last='';
+  const row=(r,p)=>{const e=local(r.planEvent||0),d=p?local(r.done||0):new Date(r.planAt);
+    const sub=p?(r.last||'Time passed')+(r.done?' '+on(d):''):
+      [r.retryAt===r.planAt?(r.last==='Missed'?'Calling again':'Snoozed'):'',`for ${clock(e)}`,r.days?repeats(r.days):''].filter(Boolean).join(', ');
+    return `<button class="row${p?' past':''}" onclick="edit('${r.id}')"><time>${p?clock(new Date(2000,0,1,r.hour,r.minute)):clock(d)}</time><div><b>${esc(r.title)}</b><span>${esc(sub[0].toUpperCase()+sub.slice(1))}</span></div></button>`};
+  for(const r of up){const k=day(new Date(r.planAt));if(k!==last)h+=`<h2>${last=k}</h2>`;h+=row(r)}
+  if(past.length)h+='<h2>Past calls</h2>'+past.map(r=>row(r,1)).join('');
+  if(!S.list.length)h=`<p class="empty">At that time your phone rings like a normal call. Answer it, and I tell you what it’s about.</p><p class="empty">Try one of these:</p>`+
+    ['Meeting tomorrow at 3 PM','Take medicine every day at 9 PM','Check the oven in 20 minutes'].map(t=>`<button class="try" onclick="compose('${t}')">${t}</button>`).join('');
+  $('list').innerHTML=h;
+  const bad=problems().length;$('warn').hidden=!bad;
+  $('warn').innerHTML=`<span>${bad===1?'1 phone setting':bad+' phone settings'} may stop calls from ringing.</span><b>Fix</b>`;
+  if(!$('settings').hidden)drawSettings();
+}
+function typed(){const t=!!$('ask').value.trim();$('mic').hidden=t;$('go').hidden=!t}
+
+/* Reminder form */
+function compose(text){
+  text=(text||'').trim();if(!text)return;
+  const p=JSON.parse(Phone.parse(text));
+  $('ask').value='';typed();$('ask').blur();
+  open_({...p,id:''},p.timed);
+}
+function edit(id){const r=S.list.find(x=>x.id===id);if(!r)return;
+  const o={...r};if(!r.planAt){o.id=r.id;o.again=1}open_(o,true)}
+function open_(o,timed){
+  E=o;pick=o.days&&![127,31].includes(o.days);
+  $('etitle').textContent=o.id?(o.again?'Set this call again':'Change call'):'New call';
+  $('title').value=o.title;$('date').value=o.date;$('time').value=pad(o.hour)+':'+pad(o.minute);$('link').value=o.link;
+  $('del').hidden=!o.id;E.untimed=!timed;
+  $('settings').hidden=true;$('edit').hidden=false;$('edit').querySelector('.body').scrollTop=0;check();
+}
+function chips(){
+  const lead=[[0,'At the time'],[5,'5 min before'],[10,'10 min before'],[15,'15 min before']];
+  $('lead').innerHTML=lead.map(([n,t])=>`<button aria-pressed="${E.lead===n}" class="${E.lead===n?'on':''}" onclick="E.lead=${n};check()">${t}</button>`).join('');
+  const k=pick?3:E.days===127?1:E.days===31?2:0;
+  $('repeat').innerHTML=['Once','Every day','Weekdays','Choose days'].map((t,i)=>`<button aria-pressed="${k===i}" class="${k===i?'on':''}" onclick="rep(${i})">${t}</button>`).join('');
+  $('days').hidden=!pick;
+  $('days').innerHTML=DAYS.map((t,i)=>`<button aria-pressed="${!!(E.days>>i&1)}" class="${E.days>>i&1?'on':''}" onclick="E.days^=${1<<i};check()">${t}</button>`).join('');
+}
+function rep(i){pick=i===3;E.days=[0,127,31,E.days||1<<(new Date($('date').value+'T12:00').getDay()+6)%7][i];check()}
+function form(){const [h,m]=($('time').value||'0:0').split(':').map(Number);
+  let l=$('link').value.trim();if(l&&!/^https?:\/\//i.test(l))l=/^[\w-]+(\.[\w-]+)+/.test(l)?'https://'+l:l;
+  return {id:E.id,title:$('title').value.trim()||'Reminder',date:$('date').value,hour:h,minute:m,lead:E.lead,days:E.days,link:l}}
+function check(){
+  chips();const f=form();let bad='',at=0;
+  if(!f.date||!$('time').value)bad='Choose a day and a time.';
+  else if(pick&&!E.days)bad='Choose at least one day.';
+  else if(f.link&&!/^https?:\/\/\S+$/i.test(f.link))bad='Check the meeting link. It should start with https://';
+  else if(!(at=+Phone.when(JSON.stringify(f))))bad='That time has passed. Choose a later one.';
+  const d=new Date(at),p=$('promise');p.className=bad?'bad':'';
+  p.textContent=bad||(E.untimed?'I didn’t catch a time, so check it. ':'')+`I’ll call ${on(d)} at ${clock(d)}${/^(tomorrow|on)/.test(gap(at))?'':', '+gap(at)}.`;
+  $('save').disabled=!!bad;return !bad;
+}
+function save(){if(!check())return;Phone.save(JSON.stringify(form()));$('edit').hidden=true;refresh();toast('Call set')
+  if(!S.checks.notify)Phone.fix('notify')}
+function del(){const old=S.list.find(r=>r.id===E.id);Phone.remove(E.id);$('edit').hidden=true;refresh();
+  toast('Reminder deleted',old.planAt?()=>{Phone.save(JSON.stringify(old));refresh()}:null)}
+
+/* Settings */
+function openSettings(){$('settings').hidden=false;drawSettings(1)}
+function drawSettings(first){
+  const c=S.checks,m=c.maker||'';if(first)$('name').value=S.name;
+  $('stitle').textContent=S.setUp?'Settings':'Set up your calls';
+  const rows=[['notify','Show incoming calls','Allow notifications for this app.','Allow'],
+    ['full','Ring over the lock screen','Allow full-screen notifications.','Allow'],
+    ['exact','Call at the exact minute','Allow alarms and reminders.','Allow'],
+    ['battery','Keep working in the background','Let the app run without battery limits.','Allow'],
+    ['volume','Alarm volume is loud enough','Turn up the alarm volume.','Open']];
+  let h=rows.map(([k,t,s,b])=>c[k]?`<div class="check"><div>${t}</div><span class="ok" style="min-height:0">Ready</span></div>`:`<div class="check"><div>${t}<span>${s}</span></div><button onclick="Phone.fix('${k}')" aria-label="${b}: ${t}">${b}</button></div>`).join('');
+  const x=/xiaomi|redmi|poco/.test(m)?'Turn on Autostart. Under Other permissions, allow “Show on Lock screen” and “Display pop-up windows while running in the background”.':
+    /oppo|realme|oneplus/.test(m)?'Turn on Auto launch, and allow background activity under Battery usage.':
+    /vivo|iqoo/.test(m)?'Turn on Autostart, and allow “Show on Lock screen” under Permissions.':
+    /samsung/.test(m)?'Under Battery, choose Unrestricted so Samsung doesn’t put the app to sleep.':'';
+  if(x)h+=`<div class="check"><div>Extra step for your phone<span>${x}</span></div><button onclick="Phone.fix('app')">Open</button></div>`;
+  $('checks').innerHTML=h;$('loud').setAttribute('aria-checked',S.loud);
+  $('finish').hidden=!!S.setUp&&!first?false:S.setUp;
+}
+function keep(){Phone.set($('name').value,S.loud);S.name=$('name').value.trim()}
+function flip(){S.loud=!S.loud;keep();$('loud').setAttribute('aria-checked',S.loud)}
+function test(){keep();if(!S.checks.notify){Phone.fix('notify');return}Phone.test();const t=$('testing');t.textContent='Calling in 5 seconds. Lock your phone now.';setTimeout(()=>t.textContent='Lock your phone after you tap. It rings in 5 seconds.',9000)}
+
+function goBack(){
+  if(!$('edit').hidden){$('edit').hidden=true;return true}
+  if(!$('settings').hidden){keep();$('settings').hidden=true;refresh();return true}
+  return false}
+function toast(t,undo){const b=$('toast');clearTimeout(toastT);b.textContent=t;
+  if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{b.hidden=true;undo()};b.append(u)}
+  b.hidden=false;toastT=setTimeout(()=>b.hidden=true,undo?6000:2500)}
+refresh();if(!S.setUp)openSettings();
+setInterval(()=>{if(!document.hidden&&$('edit').hidden&&$('settings').hidden)refresh()},15000);
+</script>
+</body>
+</html>

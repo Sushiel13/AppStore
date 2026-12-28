@@ -1,0 +1,15 @@
+<resources>
+    <color name="sign">#FFC61A</color>
+    <color name="ink">#1B2350</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sign</item>
+        <item name="android:statusBarColor">@color/sign</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/ink</item>
+        <item name="android:colorPrimary">@color/ink</item>
+    </style>
+    <style name="Call" parent="App">
+        <item name="android:navigationBarColor">@color/sign</item>
+    </style>
+</resources>

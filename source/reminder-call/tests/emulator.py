@@ -45,6 +45,7 @@ r = subprocess.run(["adb", "install", apk], capture_output=True, text=True); pri
 if "Success" not in r.stdout: finish(False, "did not install")
 sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS"); sh(f"dumpsys deviceidle whitelist +{PKG}")
 sh("locksettings set-disabled false"); clear()
+sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); time.sleep(2)  # The round before ends on the lock screen.
 def crashed(): return PKG in adb("logcat", "-d", "-b", "crash")
 def in_front(): return re.search(r"(?:topResumedActivity|ResumedActivity)[^\n]*" + PKG, sh("dumpsys activity activities"))
 for go in range(3):  # A freshly started emulator's home screen sometimes comes back on top. A crash is never retried.

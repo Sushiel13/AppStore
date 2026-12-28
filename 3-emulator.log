@@ -1,0 +1,77 @@
+Performing Streamed Install
+Success
+ 
+Starting: Intent { cmp=com.appbucket.remindercall/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.appbucket.remindercall/.MainActivity
+TotalTime: 1856
+WaitTime: 1859
+Complete
+
+closed by the Google Play services update, opening again
+Starting: Intent { cmp=com.appbucket.remindercall/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.appbucket.remindercall/.MainActivity
+TotalTime: 844
+WaitTime: 848
+Complete
+
+ok tapped Done
+ok tapped Set call
+ok saw plan Standup \d+s
+ok saw ringing Standup
+ok call screen is up
+ok tapped Answer
+ok saw answered Standup
+ok voice: ["say Hello. This is your reminder call. Standup, at 10:11 AM. That's now."]
+ok saw say Hello\. This is your reminder call\. Standup, at .* That's now|no voice
+ok tapped Snooze 10 min
+ok saw plan Standup (59\d|600)s
+ok tapped Set call
+ok saw plan Take medicine
+ok saw ringing Take medicine
+ok saw missed Take medicine
+ok saw plan Take medicine 1[12]\ds
+ok saw ringing Take medicine
+ok call screen is up
+ok tapped Decline
+ok saw ended Declined
+ok alarm restored after a restart
+spoken: []
+ALL PASSED store: set, rang over the lock screen, answered, snoozed, missed, redialled, declined, restored
+Performing Streamed Install
+Success
+ 
+Starting: Intent { cmp=com.appbucket.remindercall/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.appbucket.remindercall/.MainActivity
+TotalTime: 895
+WaitTime: 899
+Complete
+
+ok tapped Done
+ok tapped Set call
+ok saw plan Standup \d+s
+ok saw ringing Standup
+ok call screen is up
+ok tapped Answer
+ok saw answered Standup
+ok voice: ["say Hello. This is your reminder call. Standup, at 10:18 AM. That's now."]
+ok saw say Hello\. This is your reminder call\. Standup, at .* That's now|no voice
+ok tapped Snooze 10 min
+ok saw plan Standup (59\d|600)s
+ok tapped Set call
+ok saw plan Take medicine
+ok saw ringing Take medicine
+ok saw missed Take medicine
+ok saw plan Take medicine 1[12]\ds
+ok saw ringing Take medicine
+ok call screen is up
+ok tapped Decline
+ok saw ended Declined
+ok alarm restored after a restart
+spoken: []
+ALL PASSED new: set, rang over the lock screen, answered, snoozed, missed, redialled, declined, restored

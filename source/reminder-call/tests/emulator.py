@@ -3,7 +3,7 @@ snooze, miss one, get the redial, decline, restart. emulator.py <apk> <out> <nam
 import pathlib, re, subprocess, sys, time
 apk, out, name = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3]
 PKG = "com.appbucket.remindercall"
-def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
+def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace").stdout
 def sh(c): return adb("shell", c)
 def shot(n): (out / f"{name}-{n}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 def finish(ok, why):

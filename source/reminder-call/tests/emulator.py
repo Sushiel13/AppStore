@@ -48,12 +48,15 @@ sh("locksettings set-disabled false"); clear()
 sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); time.sleep(2)  # The round before ends on the lock screen.
 def crashed(): return PKG in adb("logcat", "-d", "-b", "crash")
 def in_front(): return re.search(r"(?:topResumedActivity|ResumedActivity)[^\n]*" + PKG, sh("dumpsys activity activities"))
-for go in range(3):  # A freshly started emulator's home screen sometimes comes back on top. A crash is never retried.
-    print(sh(f"am start -W -n {PKG}/.MainActivity")); time.sleep(8); shot(f"1-setup-{go}")
+GMS = "Killing .*" + PKG + ".*depends on provider com.google.android.gms"
+for go in range(3):
+    # Google Play services updates itself soon after a new emulator starts, and Android then closes every app using it.
+    # Only that is tried again.
+    print(sh(f"am start -W -n {PKG}/.MainActivity")); time.sleep(25); shot("1-setup")
     if in_front(): break
-    print("NOT IN FRONT pid=", sh(f"pidof {PKG}"), "exits:", sh(f"dumpsys activity exit-info {PKG}"), "\nevents:",
-          "\n".join(l for l in adb("logcat", "-d", "-b", "events").splitlines() if PKG in l or "nexuslauncher" in l)[-6000:])
-    if crashed(): finish(False, "crashed on opening: " + adb("logcat", "-d", "-b", "crash")[-3000:])
+    why = adb("logcat", "-d")
+    if crashed() or not re.search(GMS, why): finish(False, "closed by itself: " + adb("logcat", "-d", "-b", "crash")[-3000:])
+    print("closed by the Google Play services update, opening again"); clear()
 else: finish(False, "would not stay open")
 tap("Done"); time.sleep(1); shot("2-home")
 

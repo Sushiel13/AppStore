@@ -7,7 +7,7 @@ def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True).
 def sh(c): return adb("shell", c)
 def shot(n): (out / f"{name}-{n}.png").write_bytes(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 def finish(ok, why):
-    shot("last"); (out / f"{name}-logcat.txt").write_text(adb("logcat", "-d", "-t", "5000")); (out / f"{name}-ui.xml").write_text(ui())
+    shot("last"); (out / f"{name}-logcat.txt").write_text(adb("logcat", "-d", "-t", "60000")); (out / f"{name}-ui.xml").write_text(ui())
     print(("ALL PASSED " if ok else "FAIL ") + name + ": " + why); sys.exit(0 if ok else 1)
 def log(): return adb("logcat", "-d", "-s", "ReminderCall:V")
 def saw(rx, wait=60):
@@ -45,7 +45,15 @@ r = subprocess.run(["adb", "install", apk], capture_output=True, text=True); pri
 if "Success" not in r.stdout: finish(False, "did not install")
 sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS"); sh(f"dumpsys deviceidle whitelist +{PKG}")
 sh("locksettings set-disabled false"); clear()
-sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(8); shot("1-setup")
+def crashed(): return PKG in adb("logcat", "-d", "-b", "crash")
+def in_front(): return re.search(r"(?:topResumedActivity|ResumedActivity)[^\n]*" + PKG, sh("dumpsys activity activities"))
+for go in range(3):  # A freshly started emulator's home screen sometimes comes back on top. A crash is never retried.
+    print(sh(f"am start -W -n {PKG}/.MainActivity")); time.sleep(8); shot(f"1-setup-{go}")
+    if in_front(): break
+    print("NOT IN FRONT pid=", sh(f"pidof {PKG}"), "exits:", sh(f"dumpsys activity exit-info {PKG}"), "\nevents:",
+          "\n".join(l for l in adb("logcat", "-d", "-b", "events").splitlines() if PKG in l or "nexuslauncher" in l)[-6000:])
+    if crashed(): finish(False, "crashed on opening: " + adb("logcat", "-d", "-b", "crash")[-3000:])
+else: finish(False, "would not stay open")
 tap("Done"); time.sleep(1); shot("2-home")
 
 # 1. A real reminder rings over the lock screen, speaks, and snoozes.
@@ -54,7 +62,7 @@ tap("Set call"); saw(r"plan Standup \d+s", 10); time.sleep(1); shot("4-list")
 if alarms() != 1: finish(False, f"{alarms()} alarms set, expected 1")
 sh("input keyevent 26"); saw("ringing Standup", 150); locked_call(); time.sleep(2); shot("5-ringing")
 if "mWakefulness=Awake" not in sh("dumpsys power"): finish(False, "the screen stayed off")
-tap("Answer"); saw("answered Standup", 10); saw(r"say Hello\. This is your reminder call\. Standup, at .* That's now|no voice", 20); time.sleep(3); shot("6-talking")
+tap("Answer"); saw("answered Standup", 10); print("ok voice:", re.findall(r"say .*|no voice.*", log())); saw(r"say Hello\. This is your reminder call\. Standup, at .* That's now|no voice", 20); time.sleep(3); shot("6-talking")
 tap("Snooze 10 min"); saw(r"plan Standup (59\d|600)s", 10)
 if alarms() != 1: finish(False, "snooze did not set an alarm")
 # 2. Tapped away: nobody answers, so it calls again 2 minutes later. Then decline.
@@ -69,5 +77,6 @@ if alarms() != 0: finish(False, "force stop kept alarms?")
 sh(f"am broadcast -a android.intent.action.BOOT_COMPLETED -f 32 -n {PKG}/.BootReceiver"); time.sleep(4)
 if alarms() != 1: finish(False, f"after a restart {alarms()} alarms, expected the snoozed one")
 print("ok alarm restored after a restart")
-if re.search(r"FATAL EXCEPTION[\s\S]{0,200}" + PKG, adb("logcat", "-d")): finish(False, "crash in the log")
+if crashed(): finish(False, "crash: " + adb("logcat", "-d", "-b", "crash")[-3000:])
+print("spoken:", re.findall(r"say .*|no voice.*", log())[-3:])
 finish(True, "set, rang over the lock screen, answered, snoozed, missed, redialled, declined, restored")
